@@ -1,0 +1,249 @@
+@page "/diff"
+@rendermode InteractiveServer
+
+<PageTitle>FIT Diff Tool — Edge Profile Editor</PageTitle>
+
+<div class="space-y-4">
+    <header>
+        <h1 class="text-2xl font-semibold tracking-tight text-text-strong">FIT Diff Tool</h1>
+        <p class="text-[13px] text-text-muted mt-0.5">
+            Compare <code class="font-mono text-primary-soft text-xs">before.fit</code> and <code class="font-mono text-primary-soft text-xs">after.fit</code> side by side to inspect exact changed message and field IDs.
+        </p>
+    </header>
+
+    <!-- Dual Upload Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+            <div class="text-[11px] font-medium uppercase tracking-wider text-text-dim mb-2">
+                Before (<code class="font-mono text-text-muted normal-case">before.fit</code>)
+            </div>
+            <label for="beforeFile" class="flex items-center gap-3 rounded-md border border-dashed border-border-strong bg-canvas/70 hover:border-primary/60 transition-colors px-3 py-2.5 cursor-pointer">
+                <span class="material-symbols-outlined text-text-muted">description</span>
+                <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-medium font-mono text-text-strong truncate">
+                        @(_before is not null ? _before.FileName : "Select baseline .fit file")
+                    </div>
+                    <div class="text-[11px] font-mono text-text-dim">
+                        @(_before is not null ? $"{_before.MessageCount} messages · {_before.ByteLength:N0} bytes" : "Click to upload before.fit")
+                    </div>
+                </div>
+                <span class="text-xs font-medium text-primary-bright bg-primary/10 border border-primary/30 px-2 py-0.5 rounded">Browse</span>
+            </label>
+            <InputFile id="beforeFile" class="sr-only" OnChange="HandleBeforeUpload" accept=".fit" />
+        </div>
+
+        <div class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+            <div class="text-[11px] font-medium uppercase tracking-wider text-text-dim mb-2">
+                After (<code class="font-mono text-text-muted normal-case">after.fit</code>)
+            </div>
+            <label for="afterFile" class="flex items-center gap-3 rounded-md border border-dashed border-border-strong bg-canvas/70 hover:border-primary/60 transition-colors px-3 py-2.5 cursor-pointer">
+                <span class="material-symbols-outlined text-text-muted">difference</span>
+                <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-medium font-mono text-text-strong truncate">
+                        @(_after is not null ? _after.FileName : "Select modified .fit file")
+                    </div>
+                    <div class="text-[11px] font-mono text-text-dim">
+                        @(_after is not null ? $"{_after.MessageCount} messages · {_after.ByteLength:N0} bytes" : "Click to upload after.fit")
+                    </div>
+                </div>
+                <span class="text-xs font-medium text-primary-bright bg-primary/10 border border-primary/30 px-2 py-0.5 rounded">Browse</span>
+            </label>
+            <InputFile id="afterFile" class="sr-only" OnChange="HandleAfterUpload" accept=".fit" />
+        </div>
+    </section>
+
+    @if (!string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="flex items-center gap-2 rounded-md border border-rose-accent/35 bg-rose-accent/10 px-3 py-2 text-[12px] text-rose-soft" role="alert">
+            <span class="material-symbols-outlined !text-[16px]">error</span>
+            <span>@_errorMessage</span>
+        </div>
+    }
+
+    @if (_diff is not null)
+    {
+        <!-- Status Summary Bar -->
+        <section class="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border-subtle bg-surface-card px-3.5 py-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-emerald-accent/10 border border-emerald-accent/30 text-emerald-soft">
+                    Added: @_diff.AddedMessages
+                </span>
+                <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-rose-accent/10 border border-rose-accent/30 text-rose-soft">
+                    Removed: @_diff.RemovedMessages
+                </span>
+                <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-amber-accent/10 border border-amber-accent/30 text-amber-soft">
+                    Modified: @_diff.ModifiedMessages
+                </span>
+                <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-surface-low border border-border-subtle text-text-muted">
+                    Unchanged: @_diff.UnchangedMessages
+                </span>
+            </div>
+
+            <label class="inline-flex items-center gap-1.5 text-[12px] text-text-muted hover:text-text-primary cursor-pointer select-none">
+                <input type="checkbox" @bind="_changesOnly"
+                       class="h-3.5 w-3.5 rounded border-border-strong bg-canvas accent-primary cursor-pointer" />
+                <span>Show changes only</span>
+            </label>
+        </section>
+
+        @if (!_diff.HasChanges && _changesOnly)
+        {
+            <div class="flex items-center gap-2 rounded-lg border border-emerald-accent/30 bg-emerald-accent/10 px-4 py-3 text-[13px] text-emerald-soft">
+                <span class="material-symbols-outlined">verified</span>
+                <span>No message or field differences found between the two files.</span>
+            </div>
+        }
+        else
+        {
+            <section class="rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+                <div class="overflow-auto max-h-[60vh]">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 z-10 bg-surface-low border-b border-border-subtle text-[11px] font-medium uppercase tracking-wider text-text-dim">
+                            <tr>
+                                <th class="py-2 px-3 w-14">#</th>
+                                <th class="py-2 px-3 w-56">Message</th>
+                                <th class="py-2 px-3 w-28">Status</th>
+                                <th class="py-2 px-3">Field Changes (Before → After)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-subtle text-[12px]">
+                            @foreach (var msgDiff in FilteredDiffs)
+                            {
+                                <tr class="align-top @GetRowBgClass(msgDiff.Status)">
+                                    <td class="py-2.5 px-3 font-mono text-text-dim">@msgDiff.Index</td>
+                                    <td class="py-2.5 px-3 font-mono">
+                                        <span class="text-primary-soft">@msgDiff.GlobalMesgNum</span>
+                                        <span class="text-text-strong font-medium ml-1.5">@msgDiff.Name</span>
+                                    </td>
+                                    <td class="py-2.5 px-3">
+                                        <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium border @GetBadgeClass(msgDiff.Status)">
+                                            @msgDiff.Status
+                                        </span>
+                                    </td>
+                                    <td class="py-2 px-3">
+                                        <div class="rounded border border-border-subtle overflow-hidden bg-canvas/80">
+                                            <table class="w-full text-left border-collapse text-[11px] font-mono">
+                                                <tbody class="divide-y divide-border-subtle/70">
+                                                    @foreach (var field in GetFieldsToShow(msgDiff))
+                                                    {
+                                                        <tr class="@GetRowBgClass(field.Status)">
+                                                            <td class="py-1.5 px-2.5 w-48 text-text-primary">
+                                                                <span class="text-text-dim">@field.FieldNum</span>
+                                                                <span class="ml-1">@field.Name</span>
+                                                                @if (field.IsDeveloperField)
+                                                                {
+                                                                    <span class="ml-1 inline-flex rounded px-1 py-0.2 bg-primary/15 border border-primary/30 text-primary-soft text-[10px]">dev</span>
+                                                                }
+                                                            </td>
+                                                            <td class="py-1.5 px-2 w-24">
+                                                                <span class="inline-flex rounded px-1.5 py-0.5 text-[10px] border @GetBadgeClass(field.Status)">@field.Status</span>
+                                                            </td>
+                                                            <td class="py-1.5 px-2.5 text-text-muted break-all">@(field.BeforeValue ?? "—")</td>
+                                                            <td class="py-1.5 px-2.5 text-text-strong break-all">@(field.AfterValue ?? "—")</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    }
+    else
+    {
+        <section class="rounded-lg border border-border-subtle bg-surface-card p-6 text-center">
+            <div class="w-11 h-11 rounded-lg bg-primary/10 border border-primary/25 text-primary-bright flex items-center justify-center mx-auto mb-3">
+                <span class="material-symbols-outlined !text-[22px]">compare_arrows</span>
+            </div>
+            <h2 class="text-sm font-semibold text-text-strong mb-1">Upload two files to compare</h2>
+            <p class="text-[12px] text-text-muted max-w-md mx-auto">
+                Select both <code class="font-mono text-primary-soft">before.fit</code> and <code class="font-mono text-primary-soft">after.fit</code> to highlight exact changed message and field IDs.
+            </p>
+        </section>
+    }
+</div>
+
+@code {
+    private const long MaxFileSizeBytes = 10 * 1024 * 1024;
+
+    private FitInspectionResult? _before;
+    private FitInspectionResult? _after;
+    private FitDiffResult? _diff;
+    private string? _errorMessage;
+    private bool _changesOnly = true;
+
+    private IEnumerable<FitMessageDiff> FilteredDiffs =>
+        _diff is null
+            ? []
+            : _changesOnly
+                ? _diff.MessageDiffs.Where(m => m.Status != FitDiffStatus.Unchanged)
+                : _diff.MessageDiffs;
+
+    private IEnumerable<FitFieldDiff> GetFieldsToShow(FitMessageDiff msgDiff) =>
+        _changesOnly && msgDiff.Status == FitDiffStatus.Modified
+            ? msgDiff.FieldDiffs.Where(f => f.Status != FitDiffStatus.Unchanged)
+            : msgDiff.FieldDiffs;
+
+    private async Task HandleBeforeUpload(InputFileChangeEventArgs e)
+    {
+        _before = await ReadFitFileAsync(e.File);
+        ComputeDiff();
+    }
+
+    private async Task HandleAfterUpload(InputFileChangeEventArgs e)
+    {
+        _after = await ReadFitFileAsync(e.File);
+        ComputeDiff();
+    }
+
+    private async Task<FitInspectionResult?> ReadFitFileAsync(IBrowserFile file)
+    {
+        _errorMessage = null;
+        try
+        {
+            await using var stream = file.OpenReadStream(MaxFileSizeBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var inspection = FitInspector.Inspect(ms.ToArray(), file.Name);
+            if (!inspection.IsFit)
+            {
+                _errorMessage = $"'{file.Name}' does not appear to be a valid FIT file.";
+                return null;
+            }
+            return inspection;
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Failed to read '{file.Name}': {ex.Message}";
+            return null;
+        }
+    }
+
+    private void ComputeDiff()
+    {
+        _diff = _before is not null && _after is not null
+            ? FitDiff.Compare(_before, _after)
+            : null;
+    }
+
+    private static string GetRowBgClass(FitDiffStatus status) => status switch
+    {
+        FitDiffStatus.Added => "bg-emerald-accent/10",
+        FitDiffStatus.Removed => "bg-rose-accent/10",
+        FitDiffStatus.Modified => "bg-amber-accent/10",
+        _ => string.Empty
+    };
+
+    private static string GetBadgeClass(FitDiffStatus status) => status switch
+    {
+        FitDiffStatus.Added => "bg-emerald-accent/10 border-emerald-accent/30 text-emerald-soft",
+        FitDiffStatus.Removed => "bg-rose-accent/10 border-rose-accent/30 text-rose-soft",
+        FitDiffStatus.Modified => "bg-amber-accent/10 border-amber-accent/30 text-amber-soft",
+        _ => "bg-surface-low border-border-subtle text-text-muted"
+    };
+}

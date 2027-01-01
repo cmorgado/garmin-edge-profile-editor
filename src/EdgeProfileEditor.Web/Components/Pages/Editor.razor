@@ -1,0 +1,913 @@
+@page "/editor"
+@rendermode InteractiveServer
+@inject CatalogService Catalog
+@inject IJSRuntime JS
+
+<PageTitle>Visual Screen Editor — Edge Profile Editor</PageTitle>
+
+<div class="space-y-4">
+    <!-- Top Header & Actions -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-2xl font-semibold tracking-tight text-text-strong">Visual Screen Editor</h1>
+                <input type="text" @bind="_profileName"
+                       aria-label="Profile name"
+                       class="h-7 w-40 rounded border border-border-subtle bg-surface-card px-2 text-xs font-mono text-primary-soft focus:border-primary focus:outline-none" />
+            </div>
+            <p class="text-[13px] text-text-muted mt-0.5">
+                Drag data fields from the library into Edge @_selectedGeneration screen slots, or drag between slots to swap positions.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Garmin Edge Generation Selector -->
+            <div class="inline-flex items-center rounded border border-border-subtle bg-surface-card p-0.5" role="group" aria-label="Edge generation">
+                @foreach (var gen in SupportedGenerations)
+                {
+                    var isGenSelected = _selectedGeneration == gen.Code;
+                    <button type="button"
+                            title="@gen.Tooltip"
+                            @onclick="() => _selectedGeneration = gen.Code"
+                            class="px-2 py-1 rounded text-[11px] font-mono font-semibold transition-colors cursor-pointer @(isGenSelected ? "bg-primary text-canvas" : "text-text-muted hover:text-text-strong")">
+                        @gen.Label
+                    </button>
+                }
+            </div>
+
+            @if (AllWarnings.Count == 0)
+            {
+                <span class="inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-mono font-medium bg-emerald-accent/10 border border-emerald-accent/30 text-emerald-soft">
+                    <span class="material-symbols-outlined !text-[14px]">verified</span>
+                    0 warnings
+                </span>
+            }
+            else
+            {
+                <span class="inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-mono font-medium bg-amber-accent/10 border border-amber-accent/30 text-amber-soft">
+                    <span class="material-symbols-outlined !text-[14px]">warning</span>
+                    @AllWarnings.Count warning(s)
+                </span>
+            }
+
+            <button type="button" @onclick="ExportLayoutJson"
+                    class="inline-flex items-center gap-1.5 rounded bg-primary hover:bg-primary-bright text-canvas font-semibold text-[13px] px-3 py-1.5 transition-colors cursor-pointer">
+                <span class="material-symbols-outlined !text-[16px]">download</span>
+                <span>Export Layout JSON</span>
+            </button>
+
+            <button type="button" @onclick="ResetToDefaults"
+                    class="inline-flex items-center gap-1.5 rounded border border-border-subtle hover:border-border-strong bg-surface-card hover:bg-surface-high text-text-primary text-[13px] font-medium px-3 py-1.5 transition-colors cursor-pointer">
+                <span class="material-symbols-outlined !text-[16px]">restart_alt</span>
+                <span>Reset</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 3-Column Visual Editor Workspace -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <!-- LEFT PANEL: Field Library -->
+        <aside class="xl:col-span-3 rounded-lg border border-border-subtle bg-surface-card overflow-hidden flex flex-col max-h-[78vh]">
+            <div class="p-3 border-b border-border-subtle bg-surface-low space-y-2">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[13px] font-semibold text-text-strong flex items-center gap-1.5">
+                        <span class="material-symbols-outlined !text-[16px] text-primary-bright">widgets</span>
+                        Field Library
+                    </h2>
+                    <span class="text-[11px] font-mono text-text-dim">@FilteredFieldsCount fields</span>
+                </div>
+                <div class="relative">
+                    <span class="material-symbols-outlined !text-[15px] text-text-dim absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input type="search"
+                           placeholder="Filter fields or IDs..."
+                           @bind="_fieldSearch" @bind:event="oninput"
+                           class="h-8 w-full rounded border border-border-subtle bg-canvas pl-8 pr-2.5 text-[12px] font-mono text-text-strong placeholder:text-text-dim focus:border-primary focus:outline-none" />
+                </div>
+            </div>
+
+            <div class="overflow-y-auto p-2 space-y-1.5">
+                @foreach (var group in GroupedFields)
+                {
+                    var isExpanded = !string.IsNullOrWhiteSpace(_fieldSearch) || _expandedCategories.Contains(group.Key);
+                    <div class="rounded border border-border-subtle bg-canvas/50 overflow-hidden">
+                        <button type="button" @onclick="() => ToggleCategory(group.Key)"
+                                class="w-full flex items-center justify-between px-2.5 py-1.5 text-left text-[12px] font-medium text-text-primary hover:bg-surface-low transition-colors cursor-pointer">
+                            <span class="flex items-center gap-1.5">
+                                <span class="material-symbols-outlined !text-[15px] text-text-dim transition-transform @(isExpanded ? "rotate-90" : "")">chevron_right</span>
+                                @group.Key
+                            </span>
+                            <span class="text-[10px] font-mono text-text-dim">@group.Count()</span>
+                        </button>
+
+                        @if (isExpanded)
+                        {
+                            <div class="p-1.5 pt-0.5 flex flex-col gap-1 border-t border-border-subtle/60">
+                                @foreach (var field in group)
+                                {
+                                    <div draggable="true"
+                                         @ondragstart="() => StartDragFromLibrary(field.Id)"
+                                         @ondragend="ClearDragState"
+                                         class="group flex items-center justify-between gap-2 rounded border border-border-subtle bg-surface-card hover:border-primary/50 hover:bg-surface-low px-2 py-1.5 cursor-grab active:cursor-grabbing transition-colors select-none">
+                                        <div class="flex items-start gap-1.5 min-w-0">
+                                            <span class="material-symbols-outlined !text-[14px] text-text-dim group-hover:text-primary-bright mt-0.5 shrink-0">drag_indicator</span>
+                                            <div class="min-w-0">
+                                                <div class="text-[12px] text-text-strong truncate leading-tight">@field.Name</div>
+                                                @if (!string.IsNullOrWhiteSpace(field.Description))
+                                                {
+                                                    <div class="text-[10px] text-text-dim leading-snug mt-0.5">@field.Description</div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            @if (GetGenerationBadge(field) is { } genBadge)
+                                            {
+                                                <span class="rounded px-1 py-0.5 text-[9px] font-mono font-semibold bg-amber-accent/15 border border-amber-accent/30 text-amber-soft"
+                                                      title="Exclusive to: @string.Join(", ", field.SupportedGenerations)">
+                                                    @genBadge
+                                                </span>
+                                            }
+                                            @if (field.IsGraph)
+                                            {
+                                                <span class="rounded px-1 py-0.5 text-[9px] font-mono font-semibold bg-primary/15 border border-primary/30 text-primary-bright"
+                                                      title="Requires full-width slot">
+                                                    GRAPH
+                                                </span>
+                                            }
+                                            <span class="text-[10px] font-mono text-text-dim">@field.Id</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </aside>
+
+        <!-- CENTER PANEL: Scaled Edge 830 Bezel Canvas -->
+        <section class="xl:col-span-5 flex flex-col items-center gap-3">
+            @if (ActiveScreen is not null && ActiveTemplate is not null)
+            {
+                <div class="w-full flex items-center justify-between px-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-[11px] font-mono text-text-dim">
+                            @(ActiveScreenIndex + 1)/@_screens.Count
+                        </span>
+                        <input type="text" @bind="ActiveScreen.Name"
+                               aria-label="Screen name"
+                               class="h-7 w-44 rounded border border-border-subtle bg-surface-card px-2 text-xs font-medium text-text-strong focus:border-primary focus:outline-none" />
+                        <span class="text-[11px] font-mono text-text-dim hidden sm:inline">
+                            @ActiveTemplate.Name
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" @onclick="() => _daylightPreview = !_daylightPreview"
+                                title="Toggle Daylight / Dark Edge @_selectedGeneration screen preview"
+                                class="h-7 px-2 rounded border border-border-subtle bg-surface-card hover:bg-surface-low flex items-center gap-1 text-[10px] font-mono text-text-primary cursor-pointer mr-1">
+                            <span class="material-symbols-outlined !text-[14px] @(_daylightPreview ? "text-amber-soft" : "text-primary-soft")">
+                                @(_daylightPreview ? "light_mode" : "dark_mode")
+                            </span>
+                            <span>@(_daylightPreview ? "Day" : "Dark")</span>
+                        </button>
+                        <button type="button" @onclick="SelectPreviousScreen" disabled="@(ActiveScreenIndex <= 0)"
+                                class="w-7 h-7 rounded border border-border-subtle bg-surface-card hover:bg-surface-low disabled:opacity-30 flex items-center justify-center text-text-primary cursor-pointer">
+                            <span class="material-symbols-outlined !text-[16px]">chevron_left</span>
+                        </button>
+                        <button type="button" @onclick="SelectNextScreen" disabled="@(ActiveScreenIndex >= _screens.Count - 1)"
+                                class="w-7 h-7 rounded border border-border-subtle bg-surface-card hover:bg-surface-low disabled:opacity-30 flex items-center justify-center text-text-primary cursor-pointer">
+                            <span class="material-symbols-outlined !text-[16px]">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Edge 830 Physical Bezel -->
+                <div class="relative w-full max-w-[350px] rounded-[34px] border-2 border-slate-700 bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 p-4 shadow-2xl shadow-black/60">
+                    <!-- Top Brand Notch -->
+                    <div class="flex items-center justify-between px-2 pb-2.5">
+                        <span class="text-[9px] font-mono uppercase tracking-[0.25em] text-slate-400">GARMIN</span>
+                        <span class="text-[9px] font-mono uppercase tracking-widest text-sky-400/80">EDGE @_selectedGeneration.ToUpperInvariant()</span>
+                    </div>
+
+                    <!-- LCD Screen Frame -->
+                    <div class="rounded-lg border p-2 min-h-[430px] flex flex-col gap-1.5 transition-colors @(_daylightPreview ? "border-slate-400 bg-white" : "border-slate-700 bg-[#0d1526]")">
+                        <!-- Mini Device Status Bar -->
+                        <div class="flex items-center justify-between px-1.5 py-0.5 text-[10px] font-mono border-b @(_daylightPreview ? "text-slate-600 border-slate-300" : "text-slate-400 border-slate-800")">
+                            <span>GPS ●●●</span>
+                            <span>@ActiveScreen.Name.ToUpperInvariant()</span>
+                            <span>92% ▮</span>
+                        </div>
+
+                        <!-- Special Screen Overlay Preview -->
+                        @if (ActiveTemplate.HasOverlay)
+                        {
+                            <div class="flex-1 min-h-[190px] rounded border border-slate-700/80 bg-gradient-to-br from-slate-900 to-[#0a192f] flex flex-col items-center justify-center p-3 text-center">
+                                <span class="material-symbols-outlined !text-[36px] text-sky-400/70 mb-1">
+                                    @(ActiveTemplate.TemplateId.Contains("map") ? "map" :
+                                      ActiveTemplate.TemplateId.Contains("climb") ? "landscape" :
+                                      ActiveTemplate.TemplateId.Contains("elev") ? "show_chart" : "timer")
+                                </span>
+                                <span class="text-[11px] font-mono font-semibold text-sky-300 uppercase tracking-wider">
+                                    @ActiveTemplate.Name Overlay
+                                </span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">
+                                    Drop overlay fields in slots below
+                                </span>
+                            </div>
+                        }
+
+                        <!-- Droppable CSS Grid Slots -->
+                        <div class="grid gap-1.5 @(ActiveTemplate.HasOverlay ? "" : "flex-1")"
+                             style="grid-template-columns: @ActiveTemplate.GridColumns;">
+                            @foreach (var slot in ActiveTemplate.Slots)
+                            {
+                                var assignedField = GetFieldForSlot(ActiveScreen, slot.SlotIndex);
+                                var hasWarning = assignedField is not null && IsWarningSlot(assignedField, slot, _selectedGeneration);
+                                var isHover = _hoverSlotIndex == slot.SlotIndex;
+
+                                <div style="@(string.IsNullOrWhiteSpace(slot.GridColumn) ? "" : $"grid-column: {slot.GridColumn};")"
+                                     draggable="@(assignedField is not null ? "true" : "false")"
+                                     @ondragstart="() => StartDragFromSlot(slot.SlotIndex)"
+                                     @ondragend="ClearDragState"
+                                     @ondragover="() => _hoverSlotIndex = slot.SlotIndex"
+                                     @ondragover:preventDefault="true"
+                                     @ondragleave="() => { if (_hoverSlotIndex == slot.SlotIndex) _hoverSlotIndex = null; }"
+                                     @ondrop="() => HandleDropOnSlot(slot.SlotIndex)"
+                                     title="@(hasWarning ? $"Warning: {assignedField!.Name} requires a full-width slot. {assignedField.Description}" : assignedField is not null && !string.IsNullOrWhiteSpace(assignedField.Description) ? $"{assignedField.Name}: {assignedField.Description}" : $"Slot {slot.SlotIndex + 1} ({slot.Size})")"
+                                     class="relative rounded border p-2 flex flex-col justify-between min-h-[62px] transition-all select-none
+                                            @(isHover ? "border-primary-bright bg-primary/15 scale-[1.01]" :
+                                              hasWarning ? "border-amber-accent bg-amber-accent/15" :
+                                              _daylightPreview ? (assignedField is not null ? "border-slate-400 bg-white hover:border-sky-600 cursor-grab active:cursor-grabbing" : "border-dashed border-slate-400 bg-slate-50 hover:border-sky-600") :
+                                              assignedField is not null ? "border-slate-700 bg-slate-900/90 hover:border-primary/60 cursor-grab active:cursor-grabbing" :
+                                              "border-dashed border-slate-700/80 bg-slate-950/50 hover:border-primary/50")">
+                                    <div class="flex items-center justify-between gap-1">
+                                        <span class="text-[9px] font-mono font-semibold uppercase tracking-wider @(hasWarning ? "text-amber-soft" : _daylightPreview ? "text-slate-600" : "text-slate-400") truncate">
+                                            @(assignedField?.Name ?? $"Slot {slot.SlotIndex + 1} ({slot.Size})")
+                                        </span>
+                                        <div class="flex items-center gap-0.5 shrink-0">
+                                            @if (hasWarning)
+                                            {
+                                                <span class="material-symbols-outlined !text-[13px] text-amber-soft">warning</span>
+                                            }
+                                            @if (assignedField is not null)
+                                            {
+                                                <button type="button"
+                                                        @onclick="() => ClearSlot(slot.SlotIndex)"
+                                                        @onclick:stopPropagation="true"
+                                                        aria-label="Clear slot"
+                                                        class="text-slate-500 hover:text-rose-soft text-[11px] leading-none px-0.5 cursor-pointer">
+                                                    ✕
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    @if (assignedField is not null)
+                                    {
+                                        @if (assignedField.IsGraph)
+                                        {
+                                            <div class="mt-1 flex items-end gap-0.5 h-6 px-0.5">
+                                                <span class="flex-1 bg-sky-500/40 rounded-t h-[35%]"></span>
+                                                <span class="flex-1 bg-sky-500/60 rounded-t h-[58%]"></span>
+                                                <span class="flex-1 bg-sky-400/80 rounded-t h-[82%]"></span>
+                                                <span class="flex-1 bg-emerald-400/80 rounded-t h-[64%]"></span>
+                                                <span class="flex-1 bg-amber-400/80 rounded-t h-[90%]"></span>
+                                                <span class="flex-1 bg-sky-400/70 rounded-t h-[50%]"></span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-right font-mono font-bold @(slot.Size == "full" && ActiveTemplate.Slots.Count <= 7 ? "text-3xl" : "text-lg") @(_daylightPreview ? (assignedField.Category == "Heart Rate" ? "text-orange-600" : "text-black") : (assignedField.Category == "Heart Rate" ? "text-orange-400" : "text-slate-100")) leading-tight mt-0.5">
+                                                @GetSampleValue(assignedField.Category)
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="text-[10px] font-mono text-slate-600 text-center my-auto">
+                                            Drop field here
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Bottom Screen Dots -->
+                        <div class="flex items-center justify-center gap-1.5 pt-1">
+                            @for (var i = 0; i < _screens.Count; i++)
+                            {
+                                var idx = i;
+                                <button type="button" @onclick="() => _activeScreenId = _screens[idx].Id"
+                                        aria-label="Go to screen @(idx + 1)"
+                                        class="h-1.5 rounded-full transition-all cursor-pointer @(_screens[idx].Id == ActiveScreen.Id ? "w-4 bg-primary-bright" : "w-1.5 bg-slate-600 hover:bg-slate-400")">
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Bottom Bezel Physical Indicators -->
+                    <div class="flex items-center justify-around pt-3 px-6 text-slate-500 text-[9px] font-mono">
+                        <span class="w-10 h-1 rounded-full bg-slate-700"></span>
+                        <span>LAP</span>
+                        <span class="w-10 h-1 rounded-full bg-slate-700"></span>
+                    </div>
+                </div>
+
+                <!-- Validation Hints Below Bezel -->
+                @if (ActiveScreenWarnings.Count > 0)
+                {
+                    <div class="w-full max-w-[350px] rounded-lg border border-amber-accent/35 bg-amber-accent/10 p-2.5 space-y-1">
+                        @foreach (var warning in ActiveScreenWarnings)
+                        {
+                            <div class="flex items-start gap-1.5 text-[11px] text-amber-soft">
+                                <span class="material-symbols-outlined !text-[14px] mt-0.5 shrink-0">warning</span>
+                                <span>@warning.Message</span>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </section>
+
+        <!-- RIGHT PANEL: Screens List & Template Picker -->
+        <aside class="xl:col-span-4 space-y-4">
+            <!-- Screens Manager -->
+            <div class="rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+                <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+                    <h2 class="text-[13px] font-semibold text-text-strong flex items-center gap-1.5">
+                        <span class="material-symbols-outlined !text-[16px] text-primary-bright">layers</span>
+                        Data Screens (@_screens.Count)
+                    </h2>
+                    <button type="button" @onclick="AddScreen"
+                            class="inline-flex items-center gap-1 rounded bg-primary/15 hover:bg-primary/25 border border-primary/35 text-primary-bright text-[11px] font-semibold px-2 py-1 cursor-pointer">
+                        <span class="material-symbols-outlined !text-[14px]">add</span>
+                        Add Screen
+                    </button>
+                </div>
+
+                <div class="p-2 space-y-1.5 max-h-60 overflow-y-auto">
+                    @for (var i = 0; i < _screens.Count; i++)
+                    {
+                        var idx = i;
+                        var screen = _screens[idx];
+                        var isSelected = screen.Id == _activeScreenId;
+                        var screenWarnCount = AllWarnings.Count(w => w.ScreenId == screen.Id);
+                        var tplName = Catalog.TemplatesById.TryGetValue(screen.TemplateId, out var t) ? t.Name : screen.TemplateId;
+
+                        <div @onclick="() => _activeScreenId = screen.Id"
+                             class="flex items-center justify-between gap-2 rounded border px-2.5 py-2 cursor-pointer transition-colors @(isSelected ? "border-primary/50 bg-primary/10" : "border-border-subtle bg-canvas/60 hover:border-border-strong")">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-mono text-text-dim">@(idx + 1).</span>
+                                    <span class="text-[12px] font-medium text-text-strong truncate">@screen.Name</span>
+                                    @if (screenWarnCount > 0)
+                                    {
+                                        <span class="text-[10px] font-mono text-amber-soft bg-amber-accent/15 border border-amber-accent/30 px-1 rounded">
+                                            ⚠ @screenWarnCount
+                                        </span>
+                                    }
+                                </div>
+                                <div class="text-[10px] font-mono text-text-dim truncate mt-0.5">@tplName</div>
+                            </div>
+
+                            <div class="flex items-center gap-0.5 shrink-0" @onclick:stopPropagation="true">
+                                <button type="button" @onclick="() => MoveScreen(idx, -1)" disabled="@(idx == 0)"
+                                        title="Move up"
+                                        class="w-6 h-6 rounded hover:bg-surface-high disabled:opacity-25 flex items-center justify-center text-text-muted cursor-pointer">
+                                    <span class="material-symbols-outlined !text-[15px]">arrow_upward</span>
+                                </button>
+                                <button type="button" @onclick="() => MoveScreen(idx, 1)" disabled="@(idx == _screens.Count - 1)"
+                                        title="Move down"
+                                        class="w-6 h-6 rounded hover:bg-surface-high disabled:opacity-25 flex items-center justify-center text-text-muted cursor-pointer">
+                                    <span class="material-symbols-outlined !text-[15px]">arrow_downward</span>
+                                </button>
+                                <button type="button" @onclick="() => DeleteScreen(screen.Id)" disabled="@(_screens.Count <= 1)"
+                                        title="Delete screen"
+                                        class="w-6 h-6 rounded hover:bg-rose-accent/20 disabled:opacity-25 flex items-center justify-center text-text-muted hover:text-rose-soft cursor-pointer">
+                                    <span class="material-symbols-outlined !text-[15px]">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Preconfigured Screen Presets -->
+            @if (_presets.Count > 0)
+            {
+                <div class="rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+                    <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+                        <h2 class="text-[13px] font-semibold text-text-strong flex items-center gap-1.5">
+                            <span class="material-symbols-outlined !text-[16px] text-amber-soft">bolt</span>
+                            Preconfigured Presets
+                        </h2>
+                        <span class="text-[11px] font-mono text-text-dim">@_presets.Count ready</span>
+                    </div>
+
+                    <div class="p-2.5 space-y-2 max-h-[38vh] overflow-y-auto">
+                        @foreach (var preset in _presets)
+                        {
+                            var isEditing = _editingPresetId == preset.PresetId;
+                            <div class="rounded-md border @(isEditing ? "border-primary/60 bg-primary/5" : "border-border-subtle bg-canvas/70") p-2.5 space-y-2">
+                                @if (!isEditing)
+                                {
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="text-[12px] font-semibold text-text-strong">@preset.Name</span>
+                                                @if (!string.IsNullOrWhiteSpace(preset.Badge))
+                                                {
+                                                    <span class="rounded px-1.5 py-0.5 text-[9px] font-mono font-semibold bg-primary/15 border border-primary/30 text-primary-bright">
+                                                        @preset.Badge
+                                                    </span>
+                                                }
+                                            </div>
+                                            <p class="text-[11px] text-text-dim leading-snug mt-0.5">@preset.Subtitle</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10px] font-mono text-text-dim truncate">
+                                            @preset.TemplateId
+                                        </span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button type="button" @onclick="() => StartEditPreset(preset)"
+                                                    class="inline-flex items-center gap-1 rounded border border-border-subtle hover:border-primary/50 bg-surface-card text-text-primary text-[11px] font-medium px-2 py-1 transition-colors cursor-pointer">
+                                                <span class="material-symbols-outlined !text-[13px]">edit</span>
+                                                Edit
+                                            </button>
+                                            <button type="button" @onclick="() => AddPresetScreen(preset)"
+                                                    class="inline-flex items-center gap-1 rounded bg-primary hover:bg-primary-bright text-canvas text-[11px] font-semibold px-2.5 py-1 transition-colors cursor-pointer">
+                                                <span class="material-symbols-outlined !text-[14px]">add</span>
+                                                Add Screen
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                                else if (_presetDraft is not null)
+                                {
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[11px] font-mono uppercase tracking-wider text-primary-bright">Editing Preset</span>
+                                            <button type="button" @onclick="CancelEditPreset" class="text-[11px] text-text-dim hover:text-text-strong cursor-pointer">Cancel</button>
+                                        </div>
+
+                                        <input type="text" @bind="_presetDraft.Name" placeholder="Preset name"
+                                               class="h-7 w-full rounded border border-border-subtle bg-canvas px-2 text-[12px] text-text-strong focus:border-primary focus:outline-none" />
+
+                                        <input type="text" @bind="_presetDraft.Subtitle" placeholder="Preset description"
+                                               class="h-7 w-full rounded border border-border-subtle bg-canvas px-2 text-[11px] text-text-muted focus:border-primary focus:outline-none" />
+
+                                        <div>
+                                            <label class="block text-[10px] font-mono uppercase tracking-wider text-text-dim mb-1">Template</label>
+                                            <select value="@_presetDraft.TemplateId" @onchange="HandleDraftTemplateChanged"
+                                                    class="h-7 w-full rounded border border-border-subtle bg-canvas px-2 text-[11px] font-mono text-text-strong focus:border-primary focus:outline-none">
+                                                @foreach (var tpl in Catalog.Templates)
+                                                {
+                                                    <option value="@tpl.TemplateId">@tpl.Name (@tpl.Slots.Count slots)</option>
+                                                }
+                                            </select>
+                                        </div>
+
+                                        @if (Catalog.TemplatesById.TryGetValue(_presetDraft.TemplateId, out var draftTpl))
+                                        {
+                                            <div class="space-y-1 max-h-48 overflow-y-auto pr-0.5">
+                                                @foreach (var slot in draftTpl.Slots)
+                                                {
+                                                    var key = slot.SlotIndex.ToString();
+                                                    var currentId = _presetDraft.SlotFieldIds.TryGetValue(key, out var fid) ? fid : 0;
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="text-[10px] font-mono text-text-dim w-14 shrink-0">
+                                                            #@(slot.SlotIndex + 1) @(slot.Size == "full" ? "full" : "half")
+                                                        </span>
+                                                        <select value="@currentId"
+                                                                @onchange="e => UpdateDraftSlotField(key, e.Value?.ToString())"
+                                                                class="h-7 flex-1 min-w-0 rounded border border-border-subtle bg-canvas px-1.5 text-[11px] text-text-strong focus:border-primary focus:outline-none">
+                                                            <option value="0">— Empty —</option>
+                                                            @foreach (var grp in AvailableFieldsForGeneration.GroupBy(f => f.Category).OrderBy(g => g.Key))
+                                                            {
+                                                                <optgroup label="@grp.Key">
+                                                                    @foreach (var f in grp)
+                                                                    {
+                                                                        <option value="@f.Id">@f.Name (@f.Id)</option>
+                                                                    }
+                                                                </optgroup>
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+
+                                        <div class="flex items-center justify-end gap-1.5 pt-1">
+                                            <button type="button" @onclick="CancelEditPreset"
+                                                    class="px-2.5 py-1 rounded border border-border-subtle text-[11px] text-text-muted hover:text-text-strong cursor-pointer">
+                                                Cancel
+                                            </button>
+                                            <button type="button" @onclick="SavePresetEdit"
+                                                    class="px-2.5 py-1 rounded bg-emerald-accent/20 hover:bg-emerald-accent/30 border border-emerald-accent/40 text-emerald-soft text-[11px] font-semibold cursor-pointer">
+                                                Save Preset
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Template Picker -->
+            <div class="rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+                <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+                    <h2 class="text-[13px] font-semibold text-text-strong flex items-center gap-1.5">
+                        <span class="material-symbols-outlined !text-[16px] text-primary-bright">dashboard_customize</span>
+                        Layout Templates
+                    </h2>
+                    <span class="text-[11px] font-mono text-text-dim">@Catalog.Templates.Count templates</span>
+                </div>
+
+                <div class="p-2.5 space-y-3 max-h-[42vh] overflow-y-auto">
+                    @foreach (var cat in new[] { ("data", "Data Grids (1–10 Fields)"), ("special", "Special Screens") })
+                    {
+                        var templates = Catalog.Templates.Where(t => string.Equals(t.Category, cat.Item1, StringComparison.OrdinalIgnoreCase)).ToList();
+                        if (templates.Count > 0)
+                        {
+                            <div>
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-text-dim mb-1.5 px-0.5">@cat.Item2</div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    @foreach (var tpl in templates)
+                                    {
+                                        var isActive = ActiveScreen?.TemplateId == tpl.TemplateId;
+                                        <button type="button" @onclick="() => ApplyTemplate(tpl.TemplateId)"
+                                                class="text-left rounded border p-2 transition-colors cursor-pointer @(isActive ? "border-primary bg-primary/10" : "border-border-subtle bg-canvas/60 hover:border-primary/40")">
+                                            <!-- Miniature CSS Grid Preview -->
+                                            <div class="h-10 rounded bg-surface-lowest border border-border-subtle/80 p-1 grid gap-0.5 mb-1.5"
+                                                 style="grid-template-columns: @tpl.GridColumns;">
+                                                @foreach (var s in tpl.Slots)
+                                                {
+                                                    <div style="@(string.IsNullOrWhiteSpace(s.GridColumn) ? "" : $"grid-column: {s.GridColumn};")"
+                                                         class="rounded-[2px] @(isActive ? "bg-primary/45" : "bg-slate-700/70")">
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="text-[11px] font-medium text-text-strong truncate">@tpl.Name</div>
+                                            <div class="text-[10px] font-mono text-text-dim">@tpl.Slots.Count slot(s)</div>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private static readonly (string Code, string Label, string Tooltip)[] SupportedGenerations =
+    [
+        ("x30", "x30", "Garmin Edge 530 / 830 / 1030"),
+        ("x40", "x40", "Garmin Edge 540 / 840 / 1040"),
+        ("x50", "x50", "Garmin Edge 1050 / x50")
+    ];
+
+    private string _selectedGeneration = "x30";
+    private string _profileName = "Road";
+    private string _fieldSearch = string.Empty;
+    private readonly HashSet<string> _expandedCategories = ["Speed", "Power", "Heart Rate", "Graphs", "Workout"];
+    private List<ScreenPresetDefinition> _presets = [];
+    private string? _editingPresetId;
+    private ScreenPresetDefinition? _presetDraft;
+    private List<EditorScreen> _screens = [];
+    private Guid _activeScreenId;
+
+    private int? _draggedLibraryFieldId;
+    private int? _draggedSourceSlotIndex;
+    private int? _hoverSlotIndex;
+    private bool _daylightPreview;
+
+    private EditorScreen? ActiveScreen => _screens.FirstOrDefault(s => s.Id == _activeScreenId) ?? _screens.FirstOrDefault();
+    private int ActiveScreenIndex => ActiveScreen is null ? -1 : _screens.FindIndex(s => s.Id == ActiveScreen.Id);
+
+    private ScreenTemplateDefinition? ActiveTemplate =>
+        ActiveScreen is not null && Catalog.TemplatesById.TryGetValue(ActiveScreen.TemplateId, out var t)
+            ? t
+            : Catalog.Templates.FirstOrDefault();
+
+    private IReadOnlyList<ScreenValidationWarning> AllWarnings =>
+        EditorValidator.ValidateScreens(_screens, Catalog.TemplatesById, Catalog.FieldsById, _selectedGeneration);
+
+    private IEnumerable<DataFieldDefinition> AvailableFieldsForGeneration =>
+        Catalog.Fields.Where(f => f.SupportsGeneration(_selectedGeneration));
+
+    private IReadOnlyList<ScreenValidationWarning> ActiveScreenWarnings =>
+        ActiveScreen is null ? [] : AllWarnings.Where(w => w.ScreenId == ActiveScreen.Id).ToList();
+
+    private IEnumerable<IGrouping<string, DataFieldDefinition>> GroupedFields
+    {
+        get
+        {
+            var query = AvailableFieldsForGeneration;
+            if (!string.IsNullOrWhiteSpace(_fieldSearch))
+            {
+                var term = _fieldSearch.Trim();
+                query = query.Where(f =>
+                    f.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    f.Category.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    f.Description.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    f.Id.ToString().Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+            return query.GroupBy(f => f.Category).OrderBy(g => g.Key);
+        }
+    }
+
+    private int FilteredFieldsCount => GroupedFields.Sum(g => g.Count());
+
+    protected override void OnInitialized()
+    {
+        _presets = Catalog.Presets
+            .Select(p => new ScreenPresetDefinition
+            {
+                PresetId = p.PresetId,
+                Name = p.Name,
+                Subtitle = p.Subtitle,
+                Badge = p.Badge,
+                TemplateId = p.TemplateId,
+                RecommendedTheme = p.RecommendedTheme,
+                SlotFieldIds = new Dictionary<string, int>(p.SlotFieldIds)
+            })
+            .ToList();
+
+        ResetToDefaults();
+    }
+
+    private void ResetToDefaults()
+    {
+        var main = new EditorScreen
+        {
+            Name = "Primary",
+            TemplateId = Catalog.TemplatesById.ContainsKey("6-field-b") ? "6-field-b" : Catalog.Templates[0].TemplateId,
+            SlotFieldIds = new Dictionary<int, int?>
+            {
+                [0] = FindFieldId("Power") ?? 2001,
+                [1] = FindFieldId("Speed") ?? 1001,
+                [2] = FindFieldId("Cadence"),
+                [3] = FindFieldId("Heart Rate"),
+                [4] = FindFieldId("Distance"),
+                [5] = FindFieldId("Timer")
+            }
+        };
+
+        var map = new EditorScreen
+        {
+            Name = "Map",
+            TemplateId = Catalog.TemplatesById.ContainsKey("map") ? "map" : Catalog.Templates[0].TemplateId,
+            SlotFieldIds = new Dictionary<int, int?>
+            {
+                [0] = FindFieldId("Speed"),
+                [1] = FindFieldId("Distance")
+            }
+        };
+
+        _screens = [main, map];
+        _activeScreenId = main.Id;
+    }
+
+    private int? FindFieldId(string nameContains) =>
+        Catalog.Fields.FirstOrDefault(f => f.Name.Equals(nameContains, StringComparison.OrdinalIgnoreCase))?.Id
+        ?? Catalog.Fields.FirstOrDefault(f => f.Name.Contains(nameContains, StringComparison.OrdinalIgnoreCase))?.Id;
+
+    private void ToggleCategory(string category)
+    {
+        if (!_expandedCategories.Add(category))
+        {
+            _expandedCategories.Remove(category);
+        }
+    }
+
+    private DataFieldDefinition? GetFieldForSlot(EditorScreen screen, int slotIndex)
+    {
+        if (!screen.SlotFieldIds.TryGetValue(slotIndex, out var fieldId) || fieldId is null)
+        {
+            return null;
+        }
+        return Catalog.FieldsById.GetValueOrDefault(fieldId.Value);
+    }
+
+    private static bool IsWarningSlot(DataFieldDefinition field, ScreenSlotTemplate slot, string generation) =>
+        !field.SupportsGeneration(generation) ||
+        ((field.IsGraph || string.Equals(field.MinSlotSize, "full", StringComparison.OrdinalIgnoreCase)) &&
+         string.Equals(slot.Size, "half", StringComparison.OrdinalIgnoreCase));
+
+    private static string? GetGenerationBadge(DataFieldDefinition field)
+    {
+        if (!string.IsNullOrWhiteSpace(field.ExclusiveToGeneration))
+        {
+            return $"{field.ExclusiveToGeneration} only";
+        }
+        if (field.SupportsGeneration("x30")) return null;
+        if (field.SupportsGeneration("x40")) return "x40+ only";
+        if (field.SupportsGeneration("x50")) return "x50 only";
+        return null;
+    }
+
+    private void StartDragFromLibrary(int fieldId)
+    {
+        _draggedLibraryFieldId = fieldId;
+        _draggedSourceSlotIndex = null;
+    }
+
+    private void StartDragFromSlot(int slotIndex)
+    {
+        _draggedSourceSlotIndex = slotIndex;
+        _draggedLibraryFieldId = null;
+    }
+
+    private void ClearDragState()
+    {
+        _draggedLibraryFieldId = null;
+        _draggedSourceSlotIndex = null;
+        _hoverSlotIndex = null;
+    }
+
+    private void HandleDropOnSlot(int targetSlotIndex)
+    {
+        var screen = ActiveScreen;
+        if (screen is null)
+        {
+            ClearDragState();
+            return;
+        }
+
+        if (_draggedLibraryFieldId.HasValue)
+        {
+            screen.SlotFieldIds[targetSlotIndex] = _draggedLibraryFieldId.Value;
+        }
+        else if (_draggedSourceSlotIndex.HasValue && _draggedSourceSlotIndex.Value != targetSlotIndex)
+        {
+            var src = _draggedSourceSlotIndex.Value;
+            screen.SlotFieldIds.TryGetValue(src, out var srcVal);
+            screen.SlotFieldIds.TryGetValue(targetSlotIndex, out var dstVal);
+            screen.SlotFieldIds[src] = dstVal;
+            screen.SlotFieldIds[targetSlotIndex] = srcVal;
+        }
+
+        ClearDragState();
+    }
+
+    private void ClearSlot(int slotIndex)
+    {
+        ActiveScreen?.SlotFieldIds.Remove(slotIndex);
+    }
+
+    private void AddScreen()
+    {
+        var tpl = Catalog.TemplatesById.ContainsKey("4-field-a") ? "4-field-a" : Catalog.Templates[0].TemplateId;
+        var screen = new EditorScreen
+        {
+            Name = $"Screen {_screens.Count + 1}",
+            TemplateId = tpl
+        };
+        _screens.Add(screen);
+        _activeScreenId = screen.Id;
+    }
+
+    private void DeleteScreen(Guid id)
+    {
+        if (_screens.Count <= 1) return;
+        _screens.RemoveAll(s => s.Id == id);
+        if (_activeScreenId == id)
+        {
+            _activeScreenId = _screens[0].Id;
+        }
+    }
+
+    private void MoveScreen(int index, int delta)
+    {
+        var target = index + delta;
+        if (target < 0 || target >= _screens.Count) return;
+        (_screens[index], _screens[target]) = (_screens[target], _screens[index]);
+    }
+
+    private void SelectPreviousScreen()
+    {
+        if (ActiveScreenIndex > 0)
+        {
+            _activeScreenId = _screens[ActiveScreenIndex - 1].Id;
+        }
+    }
+
+    private void SelectNextScreen()
+    {
+        if (ActiveScreenIndex >= 0 && ActiveScreenIndex < _screens.Count - 1)
+        {
+            _activeScreenId = _screens[ActiveScreenIndex + 1].Id;
+        }
+    }
+
+    private void AddPresetScreen(ScreenPresetDefinition preset)
+    {
+        var slots = new Dictionary<int, int?>();
+        foreach (var (key, value) in preset.SlotFieldIds)
+        {
+            if (int.TryParse(key, out var slotIndex))
+            {
+                slots[slotIndex] = value;
+            }
+        }
+
+        var screen = new EditorScreen
+        {
+            Name = preset.Name,
+            TemplateId = Catalog.TemplatesById.ContainsKey(preset.TemplateId)
+                ? preset.TemplateId
+                : Catalog.Templates[0].TemplateId,
+            SlotFieldIds = slots
+        };
+
+        _screens.Add(screen);
+        _activeScreenId = screen.Id;
+    }
+
+    private void StartEditPreset(ScreenPresetDefinition preset)
+    {
+        _editingPresetId = preset.PresetId;
+        _presetDraft = new ScreenPresetDefinition
+        {
+            PresetId = preset.PresetId,
+            Name = preset.Name,
+            Subtitle = preset.Subtitle,
+            Badge = preset.Badge,
+            TemplateId = preset.TemplateId,
+            RecommendedTheme = preset.RecommendedTheme,
+            SlotFieldIds = new Dictionary<string, int>(preset.SlotFieldIds)
+        };
+    }
+
+    private void CancelEditPreset()
+    {
+        _editingPresetId = null;
+        _presetDraft = null;
+    }
+
+    private void HandleDraftTemplateChanged(ChangeEventArgs e)
+    {
+        if (_presetDraft is null || e.Value is not string templateId) return;
+        _presetDraft.TemplateId = templateId;
+    }
+
+    private void UpdateDraftSlotField(string slotKey, string? rawFieldId)
+    {
+        if (_presetDraft is null) return;
+        if (int.TryParse(rawFieldId, out var fieldId) && fieldId > 0)
+        {
+            _presetDraft.SlotFieldIds[slotKey] = fieldId;
+        }
+        else
+        {
+            _presetDraft.SlotFieldIds.Remove(slotKey);
+        }
+    }
+
+    private void SavePresetEdit()
+    {
+        if (_presetDraft is null || _editingPresetId is null) return;
+        var index = _presets.FindIndex(p => p.PresetId == _editingPresetId);
+        if (index >= 0)
+        {
+            _presets[index] = _presetDraft;
+        }
+        _editingPresetId = null;
+        _presetDraft = null;
+    }
+
+    private void ApplyTemplate(string templateId)
+    {
+        if (ActiveScreen is null) return;
+        ActiveScreen.TemplateId = templateId;
+    }
+
+    private async Task ExportLayoutJson()
+    {
+        var export = new EditorLayoutExport(_profileName, _selectedGeneration, DateTime.UtcNow, _screens);
+        var json = System.Text.Json.JsonSerializer.Serialize(export, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        var safeName = FitProfileCloner.BuildSafeFileName(_profileName, "profile").Replace(".fit", "-layout.json");
+        var base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+        await JS.InvokeVoidAsync("edgeProfileEditor.downloadBase64File", safeName, base64, "application/json");
+    }
+
+    private static string GetSampleValue(string category) => category switch
+    {
+        "Speed" => "31.4",
+        "Power" => "248",
+        "Heart Rate" => "154",
+        "Cadence" => "88",
+        "Distance" => "42.6",
+        "Timer" => "1:24:18",
+        "Elevation" => "642",
+        "Lap" => "18:05",
+        "Workout" => "2:15",
+        _ => "—"
+    };
+}

@@ -1,0 +1,62 @@
+﻿<div class="flex flex-col h-full justify-between p-3">
+    <div>
+        <div class="flex items-center gap-2.5 px-2 pt-1 pb-4 mb-2 border-b border-border-subtle">
+            <img src="favicon.svg" alt="Edge Profile Editor" class="w-8 h-8 rounded-lg shrink-0" />
+            <div class="min-w-0">
+                <a href="" class="block text-sm font-semibold text-text-strong leading-tight truncate no-underline">
+                    Edge Profile Editor
+                </a>
+                <span class="block text-[11px] font-mono text-text-dim leading-tight">
+                    Edge x30 · x40 · x50
+                </span>
+            </div>
+        </div>
+
+        <nav class="space-y-1">
+            <NavLink href="" Match="NavLinkMatch.All"
+                     class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-text-muted hover:text-text-strong hover:bg-surface-low border border-transparent transition-colors"
+                     ActiveClass="!bg-primary/10 !text-primary-bright !border-primary/30">
+                <span class="material-symbols-outlined">home</span>
+                <span>Home</span>
+            </NavLink>
+
+            <NavLink href="inspector"
+                     class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-text-muted hover:text-text-strong hover:bg-surface-low border border-transparent transition-colors"
+                     ActiveClass="!bg-primary/10 !text-primary-bright !border-primary/30">
+                <span class="material-symbols-outlined">terminal</span>
+                <span>Inspector &amp; Round-Trip</span>
+            </NavLink>
+
+            <NavLink href="diff"
+                     class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-text-muted hover:text-text-strong hover:bg-surface-low border border-transparent transition-colors"
+                     ActiveClass="!bg-primary/10 !text-primary-bright !border-primary/30">
+                <span class="material-symbols-outlined">compare_arrows</span>
+                <span>Diff Tool</span>
+            </NavLink>
+
+            <NavLink href="device"
+                     class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-text-muted hover:text-text-strong hover:bg-surface-low border border-transparent transition-colors"
+                     ActiveClass="!bg-primary/10 !text-primary-bright !border-primary/30">
+                <span class="material-symbols-outlined">usb</span>
+                <span>Device &amp; Backups</span>
+            </NavLink>
+
+            <NavLink href="editor"
+                     class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-text-muted hover:text-text-strong hover:bg-surface-low border border-transparent transition-colors"
+                     ActiveClass="!bg-primary/10 !text-primary-bright !border-primary/30">
+                <span class="material-symbols-outlined">grid_view</span>
+                <span>Screen Editor</span>
+            </NavLink>
+        </nav>
+    </div>
+
+    <div class="rounded-lg border border-amber-accent/25 bg-amber-accent/10 p-3 mt-4">
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-amber-soft uppercase tracking-wider mb-1">
+            <span class="material-symbols-outlined !text-[15px]">shield</span>
+            <span>Deploy Safety</span>
+        </div>
+        <p class="text-[11px] leading-relaxed text-text-muted mb-0">
+            Deploy via <code class="text-amber-soft bg-canvas/60 px-1 py-0.5 rounded">GARMIN/NewFiles/</code> only — never overwrite <code class="text-text-primary">Sports/</code> directly.
+        </p>
+    </div>
+</div>

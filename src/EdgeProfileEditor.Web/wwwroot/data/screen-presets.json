@@ -1,0 +1,70 @@
+[
+  {
+    "presetId": "race",
+    "name": "Race",
+    "subtitle": "4-row, 7-field high-contrast layout: 3s Avg Power hero, Lap Time, Last Lap Time, Heart Rate, Speed, Cadence, and Timer.",
+    "badge": "Preset",
+    "templateId": "7-field",
+    "recommendedTheme": "dark",
+    "slotFieldIds": {
+      "0": 2002,
+      "1": 6003,
+      "2": 9002,
+      "3": 3001,
+      "4": 1001,
+      "5": 4001,
+      "6": 6001
+    }
+  },
+  {
+    "presetId": "training-circuit",
+    "name": "Training Circuit",
+    "subtitle": "4-row lap & threshold layout: 3s Avg Power + Normalized Power (NP), Lap Time, Heart Rate, Speed, Cadence, and full-width Timer.",
+    "badge": "Preset",
+    "templateId": "7-field-b",
+    "recommendedTheme": "dark",
+    "slotFieldIds": {
+      "0": 2002,
+      "1": 2006,
+      "2": 6003,
+      "3": 3001,
+      "4": 1001,
+      "5": 4001,
+      "6": 6001
+    }
+  },
+  {
+    "presetId": "training",
+    "name": "Training",
+    "subtitle": "4-row non-lap training layout: 3s Avg Power + Normalized Power (NP), Heart Rate, Distance, Speed, Cadence, and full-width Timer.",
+    "badge": "Preset",
+    "templateId": "7-field-b",
+    "recommendedTheme": "dark",
+    "slotFieldIds": {
+      "0": 2002,
+      "1": 2006,
+      "2": 3001,
+      "3": 5001,
+      "4": 1001,
+      "5": 4001,
+      "6": 6001
+    }
+  },
+  {
+    "presetId": "training-plan",
+    "name": "Training Plan",
+    "subtitle": "Structured workout screen: 3s Avg Power hero, Step Time Left, Step Target, Next Step, Heart Rate, Speed, and Cadence.",
+    "badge": "Workout",
+    "templateId": "7-field",
+    "recommendedTheme": "dark",
+    "slotFieldIds": {
+      "0": 2002,
+      "1": 12003,
+      "2": 12002,
+      "3": 12005,
+      "4": 3001,
+      "5": 1001,
+      "6": 4001
+    }
+  }
+]

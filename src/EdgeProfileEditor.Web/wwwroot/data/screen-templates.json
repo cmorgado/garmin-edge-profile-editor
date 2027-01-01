@@ -1,0 +1,545 @@
+[
+  {
+    "templateId": "1-field",
+    "name": "1 Field",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 1,
+    "gridColumns": "1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full",
+        "gridColumn": "1 / span 1"
+      }
+    ]
+  },
+  {
+    "templateId": "2-field",
+    "name": "2 Fields",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 2,
+    "gridColumns": "1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full"
+      },
+      {
+        "slotIndex": 1,
+        "size": "full"
+      }
+    ]
+  },
+  {
+    "templateId": "3-field",
+    "name": "3 Fields",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 3,
+    "gridColumns": "1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full"
+      },
+      {
+        "slotIndex": 1,
+        "size": "full"
+      },
+      {
+        "slotIndex": 2,
+        "size": "full"
+      }
+    ]
+  },
+  {
+    "templateId": "4-field-a",
+    "name": "4 Fields (Layout A)",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 4,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      }
+    ]
+  },
+  {
+    "templateId": "4-field-b",
+    "name": "4 Fields (Layout B)",
+    "category": "data",
+    "fitLayoutCode": 1,
+    "fitFieldCount": 4,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "5-field-a",
+    "name": "5 Fields (Layout A)",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 5,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "5-field-b",
+    "name": "5 Fields (Layout B)",
+    "category": "data",
+    "fitLayoutCode": 1,
+    "fitFieldCount": 5,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "6-field-a",
+    "name": "6 Fields (Layout A)",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 6,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "6-field-b",
+    "name": "6 Fields (Layout B)",
+    "category": "data",
+    "fitLayoutCode": 1,
+    "fitFieldCount": 6,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 1,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "7-field",
+    "name": "7 Fields",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 7,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      },
+      {
+        "slotIndex": 6,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "7-field-b",
+    "name": "7 Fields (Bottom Full)",
+    "category": "data",
+    "fitLayoutCode": 1,
+    "fitFieldCount": 7,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      },
+      {
+        "slotIndex": 6,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      }
+    ]
+  },
+  {
+    "templateId": "8-field",
+    "name": "8 Fields",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 8,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      },
+      {
+        "slotIndex": 6,
+        "size": "half"
+      },
+      {
+        "slotIndex": 7,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "9-field",
+    "name": "9 Fields",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 9,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "full",
+        "gridColumn": "1 / span 2"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      },
+      {
+        "slotIndex": 6,
+        "size": "half"
+      },
+      {
+        "slotIndex": 7,
+        "size": "half"
+      },
+      {
+        "slotIndex": 8,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "10-field",
+    "name": "10 Fields",
+    "category": "data",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 10,
+    "gridColumns": "1fr 1fr",
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      },
+      {
+        "slotIndex": 2,
+        "size": "half"
+      },
+      {
+        "slotIndex": 3,
+        "size": "half"
+      },
+      {
+        "slotIndex": 4,
+        "size": "half"
+      },
+      {
+        "slotIndex": 5,
+        "size": "half"
+      },
+      {
+        "slotIndex": 6,
+        "size": "half"
+      },
+      {
+        "slotIndex": 7,
+        "size": "half"
+      },
+      {
+        "slotIndex": 8,
+        "size": "half"
+      },
+      {
+        "slotIndex": 9,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "map",
+    "name": "Map",
+    "category": "special",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 2,
+    "gridColumns": "1fr 1fr",
+    "hasOverlay": true,
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "elevation",
+    "name": "Elevation Profile",
+    "category": "special",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 2,
+    "gridColumns": "1fr 1fr",
+    "hasOverlay": true,
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "climbpro",
+    "name": "ClimbPro",
+    "category": "special",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 2,
+    "gridColumns": "1fr 1fr",
+    "hasOverlay": true,
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      }
+    ]
+  },
+  {
+    "templateId": "lap-summary",
+    "name": "Lap Summary",
+    "category": "special",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 0,
+    "gridColumns": "1fr",
+    "slots": []
+  },
+  {
+    "templateId": "virtual-partner",
+    "name": "Virtual Partner",
+    "category": "special",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 2,
+    "gridColumns": "1fr 1fr",
+    "hasOverlay": true,
+    "slots": [
+      {
+        "slotIndex": 0,
+        "size": "half"
+      },
+      {
+        "slotIndex": 1,
+        "size": "half"
+      }
+    ]
+  }
+]

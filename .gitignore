@@ -1,0 +1,21 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+
+# Node / Tailwind
+node_modules/
+
+# Local runtime / CLI caches
+.local/
+Library/
+backups/
+
+# OS / IDE files
+.DS_Store
+.vscode/
+.idea/

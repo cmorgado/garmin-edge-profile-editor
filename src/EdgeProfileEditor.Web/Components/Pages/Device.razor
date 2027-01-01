@@ -1,0 +1,513 @@
+@page "/device"
+@rendermode InteractiveServer
+@inject GarminDriveScanner DriveScanner
+@inject FitBackupService BackupService
+@inject IJSRuntime JS
+
+<PageTitle>Device, Backups &amp; Clone — Edge Profile Editor</PageTitle>
+
+<div class="space-y-4">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-text-strong">Device, Backups &amp; Clone</h1>
+            <p class="text-[13px] text-text-muted mt-0.5">
+                Scan a mounted Edge 830 drive (<code class="font-mono text-primary-soft text-xs">GARMIN/Sports/</code>), create timestamped backups, clone profiles, and deploy safely to <code class="font-mono text-amber-soft text-xs">GARMIN/NewFiles/</code>.
+            </p>
+        </div>
+        <button type="button" @onclick="ScanDrives"
+                class="inline-flex items-center gap-1.5 rounded border border-border-subtle hover:border-border-strong bg-surface-card hover:bg-surface-high text-text-strong text-[13px] font-medium px-3 py-1.5 transition-colors cursor-pointer">
+            <span class="material-symbols-outlined !text-[17px]">refresh</span>
+            <span>Rescan Drives</span>
+        </button>
+    </header>
+
+    @if (!string.IsNullOrEmpty(_statusMessage))
+    {
+        <div class="flex items-center gap-2 rounded-md border px-3 py-2 text-[12px] @(_statusIsError ? "border-rose-accent/35 bg-rose-accent/10 text-rose-soft" : "border-emerald-accent/30 bg-emerald-accent/10 text-emerald-soft")" role="status">
+            <span class="material-symbols-outlined !text-[16px]">@(_statusIsError ? "error" : "check_circle")</span>
+            <span>@_statusMessage</span>
+        </div>
+    }
+
+    <!-- Drive Detection Card -->
+    <section class="rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-bright">usb</span>
+                <h2 class="text-[13px] font-semibold text-text-strong">Mounted Garmin Drives</h2>
+                <span class="text-[11px] font-mono text-text-muted bg-canvas border border-border-subtle px-1.5 py-0.5 rounded">
+                    @_drives.Count detected
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input type="text"
+                       placeholder="Or enter path to folder with GARMIN/..."
+                       @bind="_customDrivePath"
+                       class="h-8 w-72 rounded border border-border-subtle bg-canvas px-2.5 text-[12px] font-mono text-text-strong placeholder:text-text-dim focus:border-primary focus:outline-none" />
+                <button type="button" @onclick="LoadCustomDrivePath"
+                        class="h-8 px-2.5 rounded border border-border-subtle hover:border-primary/50 bg-surface-card text-[12px] font-medium text-text-strong cursor-pointer">
+                    Open Path
+                </button>
+            </div>
+        </div>
+
+        <div class="p-3.5">
+            @if (_drives.Count == 0)
+            {
+                <div class="text-[12px] text-text-muted flex items-center gap-2.5 py-2">
+                    <span class="material-symbols-outlined text-text-dim">cable</span>
+                    <span>No mounted Garmin Edge 830 drive detected. Connect via USB (looking for <code>GARMIN/Sports/*.fit</code>) or open a local test folder above. You can still upload a <code>.fit</code> file directly in the Clone panel below.</span>
+                </div>
+            }
+            else
+            {
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (var drive in _drives)
+                        {
+                            var isSelected = _selectedDrive?.RootPath == drive.RootPath;
+                            <button type="button" @onclick="() => SelectDrive(drive)"
+                                    class="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-[12px] font-mono transition-colors cursor-pointer @(isSelected ? "border-primary/50 bg-primary/10 text-primary-bright" : "border-border-subtle bg-canvas text-text-muted hover:text-text-strong")">
+                                <span class="material-symbols-outlined !text-[15px]">hard_drive</span>
+                                <span>@drive.Label</span>
+                                <span class="text-text-dim">(@drive.Profiles.Count)</span>
+                            </button>
+                        }
+                    </div>
+
+                    @if (_selectedDrive is not null && _selectedDrive.Profiles.Count > 0)
+                    {
+                        <button type="button" @onclick="BackupAllSelectedDriveProfiles"
+                                class="inline-flex items-center gap-1.5 rounded bg-emerald-accent/15 hover:bg-emerald-accent/25 border border-emerald-accent/35 text-emerald-soft text-[12px] font-semibold px-3 py-1.5 transition-colors cursor-pointer">
+                            <span class="material-symbols-outlined !text-[16px]">backup</span>
+                            <span>Backup All Profiles</span>
+                        </button>
+                    }
+                </div>
+
+                @if (_selectedDrive is not null)
+                {
+                    <div class="rounded border border-border-subtle overflow-hidden">
+                        <table class="w-full text-left border-collapse text-[12px]">
+                            <thead class="bg-surface-low border-b border-border-subtle text-[11px] font-medium uppercase tracking-wider text-text-dim">
+                                <tr>
+                                    <th class="py-2 px-3">Profile File</th>
+                                    <th class="py-2 px-3 w-28">Size</th>
+                                    <th class="py-2 px-3 w-44">Modified (UTC)</th>
+                                    <th class="py-2 px-3 w-52 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border-subtle/80">
+                                @if (_selectedDrive.Profiles.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="4" class="py-4 px-3 text-center text-text-dim font-mono">
+                                            No *.fit files found in @_selectedDrive.SportsPath
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var profile in _selectedDrive.Profiles)
+                                    {
+                                        <tr class="hover:bg-border-subtle/30 transition-colors">
+                                            <td class="py-2 px-3 font-mono text-text-strong">@profile.FileName</td>
+                                            <td class="py-2 px-3 font-mono text-text-muted">@profile.ByteLength.ToString("N0") B</td>
+                                            <td class="py-2 px-3 font-mono text-text-dim">@profile.LastWriteTimeUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td class="py-2 px-3 text-right">
+                                                <div class="inline-flex items-center gap-1.5">
+                                                    <button type="button" @onclick="() => LoadProfileForCloning(profile)"
+                                                            class="px-2 py-1 rounded border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary-bright text-[11px] font-medium cursor-pointer">
+                                                        Select to Clone
+                                                    </button>
+                                                    <button type="button" @onclick="() => BackupSingleProfile(profile)"
+                                                            class="px-2 py-1 rounded border border-border-subtle hover:border-border-strong bg-surface-low text-text-primary text-[11px] font-medium cursor-pointer">
+                                                        Backup
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Clone & Safe Deploy Card -->
+        <section class="xl:col-span-7 rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+            <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+                <span class="material-symbols-outlined text-primary-bright">content_copy</span>
+                <h2 class="text-[13px] font-semibold text-text-strong">Clone Profile &amp; Safe Deploy</h2>
+            </div>
+
+            <div class="p-3.5 space-y-3">
+                <div>
+                    <label class="block text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1.5">
+                        Source Profile
+                    </label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex-1 min-w-[200px] rounded border border-border-subtle bg-canvas px-3 py-1.5 text-[12px] font-mono text-text-strong truncate">
+                            @(_sourceFileName ?? "None selected — pick from drive above or upload a .fit")
+                        </div>
+                        <label for="cloneUpload" class="px-3 py-1.5 rounded border border-border-subtle hover:border-primary/50 bg-surface-low text-[12px] font-medium text-text-strong cursor-pointer">
+                            Upload .fit
+                        </label>
+                        <InputFile id="cloneUpload" class="sr-only" OnChange="HandleCloneUpload" accept=".fit" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="newProfileName" class="block text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1">
+                            New Profile Name
+                        </label>
+                        <input id="newProfileName" type="text" @bind="_newProfileName" @bind:event="oninput"
+                               placeholder="e.g., Endurance 200k"
+                               class="h-9 w-full rounded border border-border-subtle bg-canvas px-3 text-[13px] text-text-strong placeholder:text-text-dim focus:border-primary focus:outline-none" />
+                    </div>
+                    <div>
+                        <label for="outputFileName" class="block text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1">
+                            Output Filename (optional)
+                        </label>
+                        <input id="outputFileName" type="text" @bind="_outputFileName"
+                               placeholder="Auto from profile name"
+                               class="h-9 w-full rounded border border-border-subtle bg-canvas px-3 text-[13px] font-mono text-text-strong placeholder:text-text-dim focus:border-primary focus:outline-none" />
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button"
+                            disabled="@(_sourceBytes is null || string.IsNullOrWhiteSpace(_newProfileName))"
+                            @onclick="GenerateClone"
+                            class="inline-flex items-center gap-1.5 rounded bg-primary hover:bg-primary-bright disabled:opacity-40 disabled:cursor-not-allowed text-canvas font-semibold text-[13px] px-3.5 py-2 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined !text-[17px]">build</span>
+                        <span>Generate Clone</span>
+                    </button>
+
+                    <button type="button"
+                            disabled="@(_cloneResult is null)"
+                            @onclick="DownloadClonedFit"
+                            class="inline-flex items-center gap-1.5 rounded border border-border-subtle hover:border-border-strong bg-surface-low hover:bg-surface-high disabled:opacity-40 disabled:cursor-not-allowed text-text-strong font-medium text-[13px] px-3.5 py-2 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined !text-[17px]">download</span>
+                        <span>Download .fit</span>
+                    </button>
+
+                    <button type="button"
+                            disabled="@(_cloneResult is null || _selectedDrive is null)"
+                            @onclick="DeployCloneToSelectedDrive"
+                            class="inline-flex items-center gap-1.5 rounded bg-amber-accent/20 hover:bg-amber-accent/30 border border-amber-accent/40 disabled:opacity-40 disabled:cursor-not-allowed text-amber-soft font-semibold text-[13px] px-3.5 py-2 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined !text-[17px]">send</span>
+                        <span>Deploy to GARMIN/NewFiles/</span>
+                    </button>
+                </div>
+
+                @if (_cloneResult is not null)
+                {
+                    <div class="rounded-md border border-emerald-accent/30 bg-emerald-accent/10 p-3 text-[12px] space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-emerald-soft">Clone Ready:</span>
+                            <code class="font-mono text-text-strong">@GetEffectiveOutputFileName()</code>
+                            <span class="inline-flex rounded px-1.5 py-0.5 text-[10px] font-mono bg-emerald-accent/15 border border-emerald-accent/30 text-emerald-soft">
+                                CRC-16 @(_cloneResult.IntegrityOk ? "OK" : "ERR")
+                            </span>
+                            <span class="inline-flex rounded px-1.5 py-0.5 text-[10px] font-mono bg-primary/15 border border-primary/30 text-primary-soft">
+                                @(_cloneResult.HasFileId ? "file_id OK" : "no file_id")
+                            </span>
+                        </div>
+                        <div class="text-text-muted font-mono text-[11px]">
+                            @_cloneResult.Bytes.LongLength.ToString("N0") bytes ·
+                            @_cloneResult.Diff.ModifiedMessages modified ·
+                            @_cloneResult.Diff.UnchangedMessages unchanged ·
+                            Sport name updated: @(_cloneResult.SportNameUpdated ? "yes" : "no (no sport message found)")
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Backups History Card -->
+        <section class="xl:col-span-5 rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-soft">history</span>
+                    <h2 class="text-[13px] font-semibold text-text-strong">Backup Snapshots</h2>
+                </div>
+                <span class="text-[11px] font-mono text-text-dim">@_snapshots.Count saved</span>
+            </div>
+
+            <div class="p-3.5 max-h-80 overflow-y-auto">
+                @if (_snapshots.Count == 0)
+                {
+                    <div class="text-[12px] text-text-muted py-4 text-center">
+                        No backups yet. Snapshots are saved under <code class="font-mono text-primary-soft">backups/&lt;timestamp&gt;/</code>.
+                    </div>
+                }
+                else
+                {
+                    <div class="space-y-2">
+                        @foreach (var snap in _snapshots)
+                        {
+                            <div class="rounded border border-border-subtle bg-canvas/70 p-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-[12px] font-medium text-emerald-soft">@snap.TimestampFolder</span>
+                                    <span class="font-mono text-[11px] text-text-dim">@snap.Files.Count file(s)</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    @foreach (var file in snap.Files)
+                                    {
+                                        <span class="inline-flex rounded px-1.5 py-0.5 text-[10px] font-mono bg-surface-low border border-border-subtle text-text-muted">
+                                            @file
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+@code {
+    private const long MaxFileSizeBytes = 10 * 1024 * 1024;
+
+    private List<GarminDriveInfo> _drives = [];
+    private GarminDriveInfo? _selectedDrive;
+    private List<BackupSnapshot> _snapshots = [];
+    private string _customDrivePath = string.Empty;
+
+    private byte[]? _sourceBytes;
+    private string? _sourceFileName;
+    private string? _sourceDriveFilePath;
+
+    private string _newProfileName = string.Empty;
+    private string _outputFileName = string.Empty;
+    private FitCloneResult? _cloneResult;
+
+    private string? _statusMessage;
+    private bool _statusIsError;
+
+    protected override void OnInitialized()
+    {
+        ScanDrives();
+        RefreshSnapshots();
+    }
+
+    private void ScanDrives()
+    {
+        _drives = DriveScanner.ScanMountedDrives().ToList();
+        _selectedDrive = _drives.FirstOrDefault();
+    }
+
+    private void LoadCustomDrivePath()
+    {
+        ClearStatus();
+        if (string.IsNullOrWhiteSpace(_customDrivePath))
+        {
+            return;
+        }
+
+        var info = DriveScanner.InspectDirectory(_customDrivePath.Trim());
+        if (info is null)
+        {
+            SetError($"No GARMIN/Sports directory found under '{_customDrivePath}'.");
+            return;
+        }
+
+        _drives.RemoveAll(d => string.Equals(d.RootPath, info.RootPath, StringComparison.OrdinalIgnoreCase));
+        _drives.Insert(0, info);
+        _selectedDrive = info;
+        SetSuccess($"Loaded '{info.RootPath}' with {info.Profiles.Count} profile(s).");
+    }
+
+    private void SelectDrive(GarminDriveInfo drive)
+    {
+        _selectedDrive = drive;
+        ClearStatus();
+    }
+
+    private void RefreshSnapshots()
+    {
+        _snapshots = BackupService.ListSnapshots().ToList();
+    }
+
+    private void BackupAllSelectedDriveProfiles()
+    {
+        if (_selectedDrive is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var snap = BackupService.BackupAllProfiles(_selectedDrive);
+            RefreshSnapshots();
+            SetSuccess($"Backed up {snap.Files.Count} profile(s) to backups/{snap.TimestampFolder}/.");
+        }
+        catch (Exception ex)
+        {
+            SetError($"Backup failed: {ex.Message}");
+        }
+    }
+
+    private void BackupSingleProfile(GarminProfileFile profile)
+    {
+        try
+        {
+            var snap = BackupService.BackupFile(profile.FullPath);
+            RefreshSnapshots();
+            SetSuccess($"Backed up {profile.FileName} to backups/{snap.TimestampFolder}/.");
+        }
+        catch (Exception ex)
+        {
+            SetError($"Backup failed: {ex.Message}");
+        }
+    }
+
+    private void LoadProfileForCloning(GarminProfileFile profile)
+    {
+        try
+        {
+            _sourceBytes = File.ReadAllBytes(profile.FullPath);
+            _sourceFileName = profile.FileName;
+            _sourceDriveFilePath = profile.FullPath;
+            _cloneResult = null;
+            _newProfileName = $"{Path.GetFileNameWithoutExtension(profile.FileName)} Copy";
+            _outputFileName = string.Empty;
+            SetSuccess($"Loaded {profile.FileName} for cloning.");
+        }
+        catch (Exception ex)
+        {
+            SetError($"Failed to read {profile.FileName}: {ex.Message}");
+        }
+    }
+
+    private async Task HandleCloneUpload(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            await using var stream = file.OpenReadStream(MaxFileSizeBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+
+            var bytes = ms.ToArray();
+            var check = FitInspector.Inspect(bytes, file.Name);
+            if (!check.IsFit)
+            {
+                SetError($"'{file.Name}' does not appear to be a valid FIT file.");
+                return;
+            }
+
+            _sourceBytes = bytes;
+            _sourceFileName = file.Name;
+            _sourceDriveFilePath = null;
+            _cloneResult = null;
+            _newProfileName = $"{Path.GetFileNameWithoutExtension(file.Name)} Copy";
+            _outputFileName = string.Empty;
+            SetSuccess($"Uploaded {file.Name} for cloning.");
+        }
+        catch (Exception ex)
+        {
+            SetError($"Failed to read upload: {ex.Message}");
+        }
+    }
+
+    private void GenerateClone()
+    {
+        if (_sourceBytes is null || string.IsNullOrWhiteSpace(_newProfileName))
+        {
+            return;
+        }
+
+        try
+        {
+            _cloneResult = FitProfileCloner.Clone(_sourceBytes, _newProfileName, _sourceFileName);
+            if (string.IsNullOrWhiteSpace(_outputFileName))
+            {
+                _outputFileName = _cloneResult.SuggestedFileName;
+            }
+            SetSuccess($"Cloned profile '{_cloneResult.NewProfileName}' ({_cloneResult.Bytes.LongLength:N0} bytes, CRC-16 OK).");
+        }
+        catch (Exception ex)
+        {
+            SetError($"Clone failed: {ex.Message}");
+        }
+    }
+
+    private async Task DownloadClonedFit()
+    {
+        if (_cloneResult is null)
+        {
+            return;
+        }
+
+        var fileName = GetEffectiveOutputFileName();
+        var base64 = Convert.ToBase64String(_cloneResult.Bytes);
+        await JS.InvokeVoidAsync("edgeProfileEditor.downloadBase64File", fileName, base64, "application/octet-stream");
+    }
+
+    private void DeployCloneToSelectedDrive()
+    {
+        if (_cloneResult is null || _selectedDrive is null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Auto-backup rule: if source came from a mounted drive, back it up before deploying.
+            string backupNote = string.Empty;
+            if (!string.IsNullOrEmpty(_sourceDriveFilePath) && File.Exists(_sourceDriveFilePath))
+            {
+                var snap = BackupService.BackupFile(_sourceDriveFilePath);
+                RefreshSnapshots();
+                backupNote = $" (auto-backed up original to backups/{snap.TimestampFolder}/)";
+            }
+
+            var fileName = GetEffectiveOutputFileName();
+            var result = FitDeployService.DeployToNewFiles(_selectedDrive, fileName, _cloneResult.Bytes);
+            SetSuccess($"Deployed verified file to {result.DestinationPath}{backupNote}.");
+        }
+        catch (Exception ex)
+        {
+            SetError($"Deploy failed: {ex.Message}");
+        }
+    }
+
+    private string GetEffectiveOutputFileName()
+    {
+        if (!string.IsNullOrWhiteSpace(_outputFileName))
+        {
+            var name = Path.GetFileName(_outputFileName.Trim());
+            return name.EndsWith(".fit", StringComparison.OrdinalIgnoreCase) ? name : $"{name}.fit";
+        }
+
+        return _cloneResult?.SuggestedFileName ?? "profile_clone.fit";
+    }
+
+    private void ClearStatus()
+    {
+        _statusMessage = null;
+        _statusIsError = false;
+    }
+
+    private void SetSuccess(string msg)
+    {
+        _statusMessage = msg;
+        _statusIsError = false;
+    }
+
+    private void SetError(string msg)
+    {
+        _statusMessage = msg;
+        _statusIsError = true;
+    }
+}

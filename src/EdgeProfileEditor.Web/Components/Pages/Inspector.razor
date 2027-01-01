@@ -1,0 +1,376 @@
+﻿@page "/inspector"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<PageTitle>FIT Profile Inspector &amp; Round-Trip — Edge Profile Editor</PageTitle>
+
+<div class="space-y-4">
+    <!-- Header -->
+    <header class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-text-strong">FIT Profile Inspector &amp; Round-Trip</h1>
+            <p class="text-[13px] text-text-muted mt-0.5">
+                Inspect every raw message in <code class="text-primary-soft font-mono text-xs">GARMIN/Sports/*.fit</code> and download a CRC-16 verified round-trip copy.
+            </p>
+        </div>
+    </header>
+
+    <!-- Upload & Actions Card -->
+    <section class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+            <div class="flex-1 min-w-0">
+                <label for="fitUpload" class="flex items-center gap-3 rounded-md border border-dashed border-border-strong bg-canvas/70 hover:border-primary/60 transition-colors px-3.5 py-2.5 cursor-pointer">
+                    <div class="w-9 h-9 rounded-md bg-primary/10 border border-primary/25 text-primary-bright flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined">upload_file</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[13px] font-medium text-text-strong truncate">
+                            @(_inspection is not null ? _inspection.FileName : "Choose a Garmin Edge 830 .fit profile")
+                        </div>
+                        <div class="text-[11px] font-mono text-text-dim">
+                            @(_inspection is not null ? $"{_inspection.ByteLength:N0} bytes loaded · click to replace" : "Accepts *.fit from GARMIN/Sports/ (max 10 MB)")
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium text-primary-bright bg-primary/10 border border-primary/30 px-2.5 py-1 rounded shrink-0">
+                        Browse
+                    </span>
+                </label>
+                <InputFile id="fitUpload" class="sr-only" OnChange="HandleFileUpload" accept=".fit" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button"
+                        disabled="@(_rawBytes is null || _isProcessing)"
+                        @onclick="RunRoundTripAndDownload"
+                        class="inline-flex items-center gap-1.5 rounded bg-primary hover:bg-primary-bright disabled:opacity-40 disabled:cursor-not-allowed text-canvas font-semibold text-[13px] px-3.5 py-2 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined !text-[17px]">sync_alt</span>
+                    <span>Round-Trip &amp; Download .fit</span>
+                </button>
+                <button type="button"
+                        disabled="@(_inspection is null)"
+                        @onclick="DownloadJsonDump"
+                        class="inline-flex items-center gap-1.5 rounded border border-border-subtle hover:border-border-strong bg-surface-low hover:bg-surface-high disabled:opacity-40 disabled:cursor-not-allowed text-text-strong font-medium text-[13px] px-3.5 py-2 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined !text-[17px]">data_object</span>
+                    <span>Download JSON Dump</span>
+                </button>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="mt-3 flex items-center gap-2 rounded-md border border-rose-accent/35 bg-rose-accent/10 px-3 py-2 text-[12px] text-rose-soft" role="alert">
+                <span class="material-symbols-outlined !text-[16px]">error</span>
+                <span>@_errorMessage</span>
+            </div>
+        }
+    </section>
+
+    @if (_inspection is not null)
+    {
+        <!-- 4-Column KPI Summary Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="rounded-lg border border-border-subtle bg-surface-card p-3">
+                <div class="text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1">File</div>
+                <div class="text-sm font-semibold font-mono text-text-strong truncate" title="@_inspection.FileName">@_inspection.FileName</div>
+                <div class="text-[11px] font-mono text-text-muted mt-0.5">@_inspection.ByteLength.ToString("N0") bytes</div>
+            </div>
+
+            <div class="rounded-lg border border-border-subtle bg-surface-card p-3">
+                <div class="text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1.5">Integrity &amp; CRC-16</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    @if (_inspection.IntegrityOk)
+                    {
+                        <span class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-emerald-accent/10 border border-emerald-accent/30 text-emerald-soft">
+                            <span class="material-symbols-outlined !text-[13px]">verified</span>
+                            Valid FIT
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-rose-accent/10 border border-rose-accent/30 text-rose-soft">
+                            <span class="material-symbols-outlined !text-[13px]">error</span>
+                            CRC Error
+                        </span>
+                    }
+
+                    @if (_inspection.HasFileId)
+                    {
+                        <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-primary/10 border border-primary/30 text-primary-soft">
+                            file_id present
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium bg-amber-accent/10 border border-amber-accent/30 text-amber-soft">
+                            missing file_id
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-border-subtle bg-surface-card p-3">
+                <div class="text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1">Messages</div>
+                <div class="text-sm font-semibold font-mono text-text-strong">@_inspection.MessageCount total</div>
+                <div class="text-[11px] font-mono text-amber-soft mt-0.5">@_inspection.UnknownMessageCount undocumented</div>
+            </div>
+
+            <div class="rounded-lg border border-border-subtle bg-surface-card p-3">
+                <div class="text-[11px] font-medium uppercase tracking-wider text-text-dim mb-1">Device Metadata</div>
+                <div class="text-[12px] font-mono text-text-primary">
+                    Mfg: @(_inspection.Manufacturer?.ToString() ?? "—") · Product: @(_inspection.Product?.ToString() ?? "—")
+                </div>
+                <div class="text-[11px] font-mono text-text-muted mt-0.5">
+                    Serial: @(_inspection.SerialNumber?.ToString() ?? "—")
+                </div>
+            </div>
+        </section>
+
+        @if (_roundTripResult is not null)
+        {
+            var rtOk = _roundTripResult.IntegrityOk && _roundTripResult.IsMessageEquivalent;
+            <div class="rounded-lg border px-3.5 py-2.5 flex items-start gap-2.5 @(rtOk ? "border-emerald-accent/30 bg-emerald-accent/10" : "border-amber-accent/30 bg-amber-accent/10")">
+                <span class="material-symbols-outlined mt-0.5 @(rtOk ? "text-emerald-soft" : "text-amber-soft")">
+                    @(rtOk ? "check_circle" : "warning")
+                </span>
+                <div class="text-[12px] leading-relaxed">
+                    <div class="font-medium @(rtOk ? "text-emerald-soft" : "text-amber-soft")">
+                        Round-trip @(rtOk ? "verified" : "completed with differences"):
+                        <span class="font-mono text-text-strong">
+                            @_roundTripResult.OriginalByteLength.ToString("N0") → @_roundTripResult.OutputByteLength.ToString("N0") bytes ·
+                            @_roundTripResult.OriginalMessageCount → @_roundTripResult.OutputMessageCount messages ·
+                            CRC-16 @(_roundTripResult.IntegrityOk ? "OK" : "FAILED")
+                        </span>
+                        ·
+                        @(_roundTripResult.IsMessageEquivalent
+                            ? "zero message/field differences."
+                            : $"{_roundTripResult.Diff.ModifiedMessages} modified, {_roundTripResult.Diff.AddedMessages} added, {_roundTripResult.Diff.RemovedMessages} removed.")
+                    </div>
+                    <div class="text-text-muted mt-0.5">
+                        Copy the downloaded file into <code class="font-mono text-text-primary bg-canvas/60 px-1 py-0.5 rounded">GARMIN/NewFiles/</code> on your Edge 830.
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Decoded Messages Table Card -->
+        <section class="rounded-lg border border-border-subtle bg-surface-card overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 border-b border-border-subtle bg-surface-low">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-[13px] font-semibold text-text-strong">Decoded Messages</h2>
+                    <span class="text-[11px] font-mono text-text-muted bg-canvas border border-border-subtle px-1.5 py-0.5 rounded">
+                        @FilteredMessages.Count() of @_inspection.MessageCount
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="inline-flex items-center gap-1.5 text-[12px] text-text-muted hover:text-text-primary cursor-pointer select-none">
+                        <input type="checkbox" @bind="_unknownOnly"
+                               class="h-3.5 w-3.5 rounded border-border-strong bg-canvas accent-primary cursor-pointer" />
+                        <span>Unknown only</span>
+                    </label>
+
+                    <div class="relative">
+                        <span class="material-symbols-outlined !text-[15px] text-text-dim absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                        <input type="search"
+                               placeholder="Search message, field, or value..."
+                               @bind="_searchQuery" @bind:event="oninput"
+                               class="h-8 w-64 rounded border border-border-subtle bg-canvas pl-8 pr-2.5 text-[12px] font-mono text-text-strong placeholder:text-text-dim focus:border-primary focus:outline-none" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-auto max-h-[60vh]">
+                <table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 z-10 bg-surface-low border-b border-border-subtle text-[11px] font-medium uppercase tracking-wider text-text-dim">
+                        <tr>
+                            <th class="py-2 px-3 w-14">#</th>
+                            <th class="py-2 px-3 w-24">Global #</th>
+                            <th class="py-2 px-3 w-48">Message</th>
+                            <th class="py-2 px-3 w-16">Local</th>
+                            <th class="py-2 px-3">Fields (fieldNum: name = value)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle/80 text-[12px]">
+                        @foreach (var msg in FilteredMessages)
+                        {
+                            var isUnknown = msg.Name.StartsWith("unknown", StringComparison.OrdinalIgnoreCase);
+                            <tr class="hover:bg-border-subtle/35 transition-colors align-top">
+                                <td class="py-2 px-3 font-mono text-text-dim">@msg.Index</td>
+                                <td class="py-2 px-3 font-mono text-primary-soft">@msg.GlobalMesgNum</td>
+                                <td class="py-2 px-3">
+                                    @if (isUnknown)
+                                    {
+                                        <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-mono font-medium bg-amber-accent/10 border border-amber-accent/30 text-amber-soft">
+                                            @msg.Name
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="font-mono font-medium text-text-strong">@msg.Name</span>
+                                    }
+                                </td>
+                                <td class="py-2 px-3 font-mono text-text-dim">@msg.LocalNum</td>
+                                <td class="py-2 px-3">
+                                    @if (msg.Fields.Count == 0)
+                                    {
+                                        <span class="text-[11px] font-mono text-text-dim italic">(no fields)</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="flex flex-wrap gap-1.5">
+                                            @foreach (var field in msg.Fields)
+                                            {
+                                                <span title="Type: @field.TypeName | Values: @field.ValueCount"
+                                                      class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-mono border @(field.IsDeveloperField ? "bg-primary/10 border-primary/30 text-primary-soft" : "bg-canvas border-border-subtle text-text-muted")">
+                                                    <span class="text-text-dim">@field.FieldNum:</span>
+                                                    <span>@field.Name</span>
+                                                    <span class="text-text-dim">=</span>
+                                                    <span class="text-text-strong font-medium">@field.DisplayValue</span>
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="rounded-lg border border-border-subtle bg-surface-card p-6 text-center">
+            <div class="w-11 h-11 rounded-lg bg-primary/10 border border-primary/25 text-primary-bright flex items-center justify-center mx-auto mb-3">
+                <span class="material-symbols-outlined !text-[22px]">memory</span>
+            </div>
+            <h2 class="text-sm font-semibold text-text-strong mb-1">No FIT profile loaded</h2>
+            <p class="text-[12px] text-text-muted max-w-lg mx-auto">
+                Open any Edge 830 activity profile from <code class="font-mono text-primary-soft">GARMIN/Sports/*.fit</code>.
+                All decoding preserves undocumented manufacturer-specific messages and raw field numbers intact.
+            </p>
+        </section>
+    }
+</div>
+
+@code {
+    private const long MaxFileSizeBytes = 10 * 1024 * 1024;
+
+    private byte[]? _rawBytes;
+    private FitInspectionResult? _inspection;
+    private FitRoundTripResult? _roundTripResult;
+    private string? _errorMessage;
+    private string _searchQuery = string.Empty;
+    private bool _unknownOnly;
+    private bool _isProcessing;
+
+    private IEnumerable<FitMessageDto> FilteredMessages
+    {
+        get
+        {
+            if (_inspection is null)
+            {
+                return [];
+            }
+
+            var query = _inspection.Messages.AsEnumerable();
+
+            if (_unknownOnly)
+            {
+                query = query.Where(m => m.Name.StartsWith("unknown", StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(_searchQuery))
+            {
+                var term = _searchQuery.Trim();
+                query = query.Where(m =>
+                    m.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    m.GlobalMesgNum.ToString().Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    m.Fields.Any(f =>
+                        f.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        f.FieldNum.ToString().Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        f.DisplayValue.Contains(term, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            return query;
+        }
+    }
+
+    private async Task HandleFileUpload(InputFileChangeEventArgs e)
+    {
+        _errorMessage = null;
+        _roundTripResult = null;
+        _inspection = null;
+        _rawBytes = null;
+        _isProcessing = true;
+
+        try
+        {
+            var file = e.File;
+            await using var stream = file.OpenReadStream(MaxFileSizeBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var bytes = ms.ToArray();
+
+            var inspection = FitInspector.Inspect(bytes, file.Name);
+            if (!inspection.IsFit)
+            {
+                _errorMessage = $"'{file.Name}' does not appear to be a valid FIT file.";
+                return;
+            }
+
+            _rawBytes = bytes;
+            _inspection = inspection;
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Failed to read file: {ex.Message}";
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private async Task RunRoundTripAndDownload()
+    {
+        if (_rawBytes is null || _inspection is null)
+        {
+            return;
+        }
+
+        _errorMessage = null;
+        _isProcessing = true;
+
+        try
+        {
+            _roundTripResult = FitRoundTripper.RoundTrip(_rawBytes);
+            var baseName = Path.GetFileNameWithoutExtension(_inspection.FileName ?? "profile");
+            var downloadName = $"{baseName}-roundtrip.fit";
+            var base64 = Convert.ToBase64String(_roundTripResult.Bytes);
+            await JS.InvokeVoidAsync("edgeProfileEditor.downloadBase64File", downloadName, base64, "application/octet-stream");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Round-trip failed: {ex.Message}";
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private async Task DownloadJsonDump()
+    {
+        if (_inspection is null)
+        {
+            return;
+        }
+
+        var json = FitInspector.ToJson(_inspection);
+        var baseName = Path.GetFileNameWithoutExtension(_inspection.FileName ?? "profile");
+        var downloadName = $"{baseName}-inspection.json";
+        var base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+        await JS.InvokeVoidAsync("edgeProfileEditor.downloadBase64File", downloadName, base64, "application/json");
+    }
+}

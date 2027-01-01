@@ -1,0 +1,206 @@
+﻿@page "/"
+
+<PageTitle>Edge Profile Editor — Garmin Edge Activity Profile Toolkit</PageTitle>
+
+<div class="space-y-6">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden rounded-xl border border-border-subtle bg-surface-card">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 p-6 lg:p-8 space-y-4">
+                <div class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-mono text-primary-bright">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-soft"></span>
+                    <span>Garmin Edge x30 · x40 · x50</span>
+                </div>
+
+                <h1 class="text-3xl lg:text-4xl font-semibold tracking-tight text-text-strong leading-tight">
+                    Inspect, design &amp; safely deploy Garmin Edge activity profiles.
+                </h1>
+
+                <p class="text-[14px] text-text-muted leading-relaxed">
+                    A precision toolkit for <code class="font-mono text-primary-soft text-xs">GARMIN/Sports/*.fit</code> files.
+                    Preserve every raw message, compare changes byte-for-byte, back up before every edit, and build custom screens with native fields only.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                    <a href="editor"
+                       class="inline-flex items-center gap-1.5 rounded bg-primary hover:bg-primary-bright text-canvas font-semibold text-[13px] px-4 py-2.5 transition-colors no-underline">
+                        <span class="material-symbols-outlined !text-[18px]">grid_view</span>
+                        <span>Open Screen Editor</span>
+                    </a>
+                    <a href="inspector"
+                       class="inline-flex items-center gap-1.5 rounded border border-border-subtle hover:border-primary/50 bg-surface-low hover:bg-surface-high text-text-strong font-medium text-[13px] px-4 py-2.5 transition-colors no-underline">
+                        <span class="material-symbols-outlined !text-[18px]">terminal</span>
+                        <span>Inspect a .fit File</span>
+                    </a>
+                    <a href="device"
+                       class="inline-flex items-center gap-1.5 rounded border border-border-subtle hover:border-border-strong bg-canvas text-text-muted hover:text-text-strong font-medium text-[13px] px-3.5 py-2.5 transition-colors no-underline">
+                        <span class="material-symbols-outlined !text-[18px]">usb</span>
+                        <span>Device &amp; Backups</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 p-4 lg:p-5">
+                <div class="overflow-hidden rounded-lg border border-border-subtle bg-canvas shadow-xl shadow-black/40">
+                    <img src="images/hero-edge-telemetry.png"
+                         alt="Garmin Edge GPS cycling computer displaying clean telemetry data"
+                         class="w-full h-auto object-cover block" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust / Safety Highlights Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+            <div class="flex items-center gap-2 text-amber-soft mb-1">
+                <span class="material-symbols-outlined !text-[18px]">shield</span>
+                <span class="text-[12px] font-semibold text-text-strong">NewFiles/ Only</span>
+            </div>
+            <p class="text-[11px] text-text-dim leading-snug">Always deploys to <code class="font-mono text-text-muted">GARMIN/NewFiles/</code>. Direct writes to <code class="font-mono text-text-muted">Sports/</code> are blocked.</p>
+        </div>
+
+        <div class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+            <div class="flex items-center gap-2 text-emerald-soft mb-1">
+                <span class="material-symbols-outlined !text-[18px]">backup</span>
+                <span class="text-[12px] font-semibold text-text-strong">Auto-Backups</span>
+            </div>
+            <p class="text-[11px] text-text-dim leading-snug">Timestamped snapshots saved under <code class="font-mono text-text-muted">backups/</code> before modifying drive profiles.</p>
+        </div>
+
+        <div class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+            <div class="flex items-center gap-2 text-primary-bright mb-1">
+                <span class="material-symbols-outlined !text-[18px]">verified</span>
+                <span class="text-[12px] font-semibold text-text-strong">CRC-16 Verified</span>
+            </div>
+            <p class="text-[11px] text-text-dim leading-snug">Checks <code class="font-mono text-text-muted">file_id</code>, header size, and trailing CRC-16 checksum on every write.</p>
+        </div>
+
+        <div class="rounded-lg border border-border-subtle bg-surface-card p-3.5">
+            <div class="flex items-center gap-2 text-primary-soft mb-1">
+                <span class="material-symbols-outlined !text-[18px]">memory</span>
+                <span class="text-[12px] font-semibold text-text-strong">Native Fields Only</span>
+            </div>
+            <p class="text-[11px] text-text-dim leading-snug">Zero Connect IQ dependency — works universally on Edge x30, x40, and x50.</p>
+        </div>
+    </section>
+
+    <!-- Visual Editor Spotlight -->
+    <section class="rounded-xl border border-border-subtle bg-surface-card p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5">
+            <div class="overflow-hidden rounded-lg border border-border-subtle bg-canvas">
+                <img src="images/feature-editor-preview.png"
+                     alt="Drag-and-drop visual screen layout editor for Garmin Edge"
+                     class="w-full h-auto object-cover block" />
+            </div>
+        </div>
+        <div class="lg:col-span-7 space-y-3">
+            <span class="inline-flex items-center rounded px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider bg-primary/10 border border-primary/30 text-primary-bright">
+                Visual Screen Editor
+            </span>
+            <h2 class="text-xl font-semibold text-text-strong">Design screens visually for x30, x40, and x50</h2>
+            <p class="text-[13px] text-text-muted leading-relaxed">
+                Drag any of the 68 categorized data fields into 19 responsive Edge templates (1–10 fields, Layout A/B variants, and special Map/Elevation/ClimbPro screens).
+                Switch between <code class="font-mono text-primary-soft">x30</code>, <code class="font-mono text-primary-soft">x40</code>, and <code class="font-mono text-primary-soft">x50</code> to filter compatible fields automatically, with clear badges for generation-exclusive metrics like <strong>Real-Time Stamina</strong>, <strong>Power Guide</strong>, and <strong>GroupRide Status</strong>.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+                <span class="rounded border border-border-subtle bg-canvas px-2 py-1 text-[11px] font-mono text-text-muted">Preset: Race</span>
+                <span class="rounded border border-border-subtle bg-canvas px-2 py-1 text-[11px] font-mono text-text-muted">Preset: Training Circuit</span>
+                <span class="rounded border border-border-subtle bg-canvas px-2 py-1 text-[11px] font-mono text-text-muted">Preset: Training</span>
+                <span class="rounded border border-primary/30 bg-primary/10 px-2 py-1 text-[11px] font-mono text-primary-bright">Preset: Training Plan</span>
+            </div>
+            <div class="pt-1">
+                <a href="editor" class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary-bright hover:underline no-underline">
+                    <span>Launch the drag-and-drop editor</span>
+                    <span class="material-symbols-outlined !text-[16px]">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4-Module Feature Grid -->
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold text-text-strong">Everything included</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a href="inspector" class="group rounded-lg border border-border-subtle hover:border-primary/50 bg-surface-card p-5 transition-colors no-underline space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-primary/10 border border-primary/25 text-primary-bright flex items-center justify-center">
+                        <span class="material-symbols-outlined">terminal</span>
+                    </div>
+                    <span class="material-symbols-outlined text-text-dim group-hover:text-primary-bright transition-colors">arrow_forward</span>
+                </div>
+                <h3 class="text-[15px] font-semibold text-text-strong">FIT Inspector &amp; Round-Trip</h3>
+                <p class="text-[12px] text-text-muted leading-relaxed">
+                    Decode every message — including undocumented manufacturer-specific messages and raw field numbers — search across values, export JSON dumps, and download CRC-verified round-trip <code class="font-mono text-text-primary">.fit</code> files.
+                </p>
+            </a>
+
+            <a href="diff" class="group rounded-lg border border-border-subtle hover:border-primary/50 bg-surface-card p-5 transition-colors no-underline space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-accent/10 border border-emerald-accent/25 text-emerald-soft flex items-center justify-center">
+                        <span class="material-symbols-outlined">compare_arrows</span>
+                    </div>
+                    <span class="material-symbols-outlined text-text-dim group-hover:text-emerald-soft transition-colors">arrow_forward</span>
+                </div>
+                <h3 class="text-[15px] font-semibold text-text-strong">FIT Diff Tool</h3>
+                <p class="text-[12px] text-text-muted leading-relaxed">
+                    Compare <code class="font-mono text-text-primary">before.fit</code> and <code class="font-mono text-text-primary">after.fit</code> side by side to pinpoint exact added, removed, or modified message and field IDs when reverse-engineering or verifying profile edits.
+                </p>
+            </a>
+
+            <a href="device" class="group rounded-lg border border-border-subtle hover:border-primary/50 bg-surface-card p-5 transition-colors no-underline space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-amber-accent/10 border border-amber-accent/25 text-amber-soft flex items-center justify-center">
+                        <span class="material-symbols-outlined">usb</span>
+                    </div>
+                    <span class="material-symbols-outlined text-text-dim group-hover:text-amber-soft transition-colors">arrow_forward</span>
+                </div>
+                <h3 class="text-[15px] font-semibold text-text-strong">Device, Backups &amp; Clone</h3>
+                <p class="text-[12px] text-text-muted leading-relaxed">
+                    Auto-detect mounted Garmin drives (or open a local test folder), take one-click timestamped backups, clone profiles with a new name, and deploy validated files straight into <code class="font-mono text-text-primary">GARMIN/NewFiles/</code>.
+                </p>
+            </a>
+
+            <a href="editor" class="group rounded-lg border border-border-subtle hover:border-primary/50 bg-surface-card p-5 transition-colors no-underline space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-primary/10 border border-primary/25 text-primary-bright flex items-center justify-center">
+                        <span class="material-symbols-outlined">grid_view</span>
+                    </div>
+                    <span class="material-symbols-outlined text-text-dim group-hover:text-primary-bright transition-colors">arrow_forward</span>
+                </div>
+                <h3 class="text-[15px] font-semibold text-text-strong">Drag-and-Drop Screen Editor</h3>
+                <p class="text-[12px] text-text-muted leading-relaxed">
+                    Customize data screens on a scaled Edge bezel with Day/Dark preview, generation filtering (<code class="font-mono text-text-primary">x30</code>/<code class="font-mono text-text-primary">x40</code>/<code class="font-mono text-text-primary">x50</code>), Workout fields, inline editable presets, and real-time slot compatibility warnings.
+                </p>
+            </a>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="rounded-xl border border-border-subtle bg-surface-card p-5">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-text-dim font-mono mb-4">Safe 3-Step Workflow</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-primary/15 border border-primary/35 text-primary-bright font-mono text-xs font-semibold flex items-center justify-center shrink-0">1</span>
+                <div>
+                    <div class="text-[13px] font-semibold text-text-strong">Scan &amp; Back Up</div>
+                    <p class="text-[12px] text-text-muted mt-0.5">Connect your Edge via USB or upload a profile from <code class="font-mono text-text-primary">GARMIN/Sports/</code> and snapshot the original.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-primary/15 border border-primary/35 text-primary-bright font-mono text-xs font-semibold flex items-center justify-center shrink-0">2</span>
+                <div>
+                    <div class="text-[13px] font-semibold text-text-strong">Inspect, Clone &amp; Design</div>
+                    <p class="text-[12px] text-text-muted mt-0.5">Inspect raw messages, clone with a new name, or lay out screens with drag-and-drop and verify with the Diff Tool.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-emerald-accent/15 border border-emerald-accent/35 text-emerald-soft font-mono text-xs font-semibold flex items-center justify-center shrink-0">3</span>
+                <div>
+                    <div class="text-[13px] font-semibold text-text-strong">Deploy to NewFiles/</div>
+                    <p class="text-[12px] text-text-muted mt-0.5">Save CRC-16 verified output into <code class="font-mono text-text-primary">GARMIN/NewFiles/</code>. Reboot the Edge to import cleanly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

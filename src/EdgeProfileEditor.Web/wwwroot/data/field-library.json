@@ -1,0 +1,947 @@
+[
+  {
+    "id": 1001,
+    "name": "Speed",
+    "category": "Speed",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current rate of travel (km/h or mph).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 1002,
+    "name": "Avg Speed",
+    "category": "Speed",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average speed for the current ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 1003,
+    "name": "Max Speed",
+    "category": "Speed",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Highest speed reached during the ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 1004,
+    "name": "Lap Speed",
+    "category": "Speed",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average speed for the current lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2001,
+    "name": "Power",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Instantaneous pedaling power in watts.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2002,
+    "name": "3s Avg Power",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Smoothed 3-second rolling power average.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2003,
+    "name": "10s Avg Power",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Smoothed 10-second rolling power average.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2004,
+    "name": "30s Avg Power",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Smoothed 30-second rolling power average.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2005,
+    "name": "Avg Power",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average power output for the ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2006,
+    "name": "Normalized Power (NP)",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Estimated steady-effort power (NP).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2007,
+    "name": "Intensity Factor (IF)",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Ratio of NP to your FTP setting.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2008,
+    "name": "TSS",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Training Stress Score from power & duration.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2009,
+    "name": "Power Zone",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current cycling power zone (1\u20137).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2010,
+    "name": "W/kg",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current power-to-weight ratio (W/kg).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 2011,
+    "name": "Power Balance",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Left vs. right leg power balance (%).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 3001,
+    "name": "Heart Rate",
+    "category": "Heart Rate",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current heart rate in beats per minute.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 3002,
+    "name": "Avg Heart Rate",
+    "category": "Heart Rate",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average heart rate for the ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 3003,
+    "name": "Max Heart Rate",
+    "category": "Heart Rate",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Peak heart rate recorded this ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 3004,
+    "name": "HR % Max",
+    "category": "Heart Rate",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current HR as a percentage of max HR.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 3005,
+    "name": "HR Zone",
+    "category": "Heart Rate",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current heart rate training zone (1\u20135).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 4001,
+    "name": "Cadence",
+    "category": "Cadence",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current pedaling cadence in RPM.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 4002,
+    "name": "Avg Cadence",
+    "category": "Cadence",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average cadence for the current ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 4003,
+    "name": "Lap Cadence",
+    "category": "Cadence",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average cadence for the current lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 5001,
+    "name": "Distance",
+    "category": "Distance",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Total distance covered this activity.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 5002,
+    "name": "Lap Distance",
+    "category": "Distance",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Distance covered in the current lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 5003,
+    "name": "Distance to Dest.",
+    "category": "Distance",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Remaining distance to course destination.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 5004,
+    "name": "Distance to Next",
+    "category": "Distance",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Distance to the next waypoint or turn.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 6001,
+    "name": "Timer",
+    "category": "Timer",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Moving/active ride timer (excludes pauses).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 6002,
+    "name": "Elapsed Time",
+    "category": "Timer",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Total time since activity start.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 6003,
+    "name": "Lap Time",
+    "category": "Timer",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Elapsed time in the current lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 6004,
+    "name": "Time of Day",
+    "category": "Timer",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current local wall-clock time.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 6005,
+    "name": "ETA at Dest.",
+    "category": "Timer",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Estimated arrival time at destination.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 7001,
+    "name": "Elevation",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current altitude above sea level.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 7002,
+    "name": "Grade (%)",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current road slope gradient (%).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 7003,
+    "name": "Total Ascent",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Cumulative elevation gained this ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 7004,
+    "name": "Total Descent",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Cumulative elevation lost this ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 7005,
+    "name": "Vertical Speed (VAM)",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average vertical ascent rate (m/hr).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 7006,
+    "name": "Ascent Remaining",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Remaining climbing to reach the destination.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 8001,
+    "name": "Heading",
+    "category": "Navigation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Current compass direction of travel.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 8002,
+    "name": "Off Course",
+    "category": "Navigation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Distance deviating from the active course.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 8003,
+    "name": "Time to Dest.",
+    "category": "Navigation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Estimated time left to reach destination.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 9001,
+    "name": "Lap Count",
+    "category": "Lap",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Number of laps recorded so far.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 9002,
+    "name": "Last Lap Time",
+    "category": "Lap",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Duration of the previous completed lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 9003,
+    "name": "Last Lap Power",
+    "category": "Lap",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average power of the previous lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 9004,
+    "name": "Last Lap HR",
+    "category": "Lap",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Average heart rate of the previous lap.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 10001,
+    "name": "Heart Rate Graph",
+    "category": "Graphs",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Live line chart of recent heart rate.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 10002,
+    "name": "HR Zone Graph",
+    "category": "Graphs",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Bar chart of time spent in each HR zone.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 10003,
+    "name": "Power Graph",
+    "category": "Graphs",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Live line chart of recent power output.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 10004,
+    "name": "Power Zone Graph",
+    "category": "Graphs",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Bar chart of time spent in each power zone.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 10005,
+    "name": "Elevation Profile",
+    "category": "Graphs",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Elevation chart showing recent/upcoming climbs.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 10006,
+    "name": "Speed Graph",
+    "category": "Graphs",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Live line chart of recent speed.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 11001,
+    "name": "Battery Level",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Remaining Edge 830 battery percentage.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 11002,
+    "name": "Temperature",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Ambient air temperature from sensor.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 11003,
+    "name": "Calories",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Estimated calories burned during the ride.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 11004,
+    "name": "Gear Ratio (Di2/eTap)",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Active front/rear electronic gear combination.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 11005,
+    "name": "Shifter Battery",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Battery level of paired Di2/eTap shifters.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12001,
+    "name": "Workout Step",
+    "category": "Workout",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Name or type of the active workout step.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12002,
+    "name": "Step Target",
+    "category": "Workout",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Target power, HR, or cadence range for the step.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12003,
+    "name": "Step Time Left",
+    "category": "Workout",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Time remaining in the current workout step.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12004,
+    "name": "Step Dist Left",
+    "category": "Workout",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Distance remaining in the current workout step.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12005,
+    "name": "Next Step",
+    "category": "Workout",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Preview of the upcoming workout step & target.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12006,
+    "name": "Next Step Time",
+    "category": "Workout",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Duration or distance of the upcoming step.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 12007,
+    "name": "Workout Gauge",
+    "category": "Workout",
+    "isGraph": true,
+    "minSlotSize": "full",
+    "description": "Visual bar showing effort vs. target zone.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null
+  },
+  {
+    "id": 13001,
+    "name": "Real-Time Stamina",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Estimated remaining effort capacity (x40+).",
+    "supportedGenerations": [
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": "x40+"
+  },
+  {
+    "id": 13002,
+    "name": "Power Guide Target",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Course-based target watts for current segment (x40+).",
+    "supportedGenerations": [
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": "x40+"
+  },
+  {
+    "id": 13003,
+    "name": "ClimbPro Free Grade",
+    "category": "Elevation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Gradient preview for unguided climbs (x40+).",
+    "supportedGenerations": [
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": "x40+"
+  },
+  {
+    "id": 13004,
+    "name": "Road Hazard Alert",
+    "category": "Navigation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Community-reported hazard warnings ahead (x50).",
+    "supportedGenerations": [
+      "x50"
+    ],
+    "exclusiveToGeneration": "x50"
+  },
+  {
+    "id": 13005,
+    "name": "GroupRide Status",
+    "category": "Navigation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Live group rider gap and status alerts (x50).",
+    "supportedGenerations": [
+      "x50"
+    ],
+    "exclusiveToGeneration": "x50"
+  }
+]
