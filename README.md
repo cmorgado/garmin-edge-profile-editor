@@ -79,6 +79,8 @@ Every push to `main` triggers [`.github/workflows/docker-publish.yml`](.github/w
 - `ghcr.io/cmorgado/garmin-edge-profile-editor:latest`
 - `ghcr.io/cmorgado/garmin-edge-profile-editor:sha-<commit>`
 
+> **Note:** After the first workflow run, verify the package visibility is set to **Public** under GitHub **Packages → Package settings** so it can be pulled without authentication.
+
 ### Run with Docker Compose
 
 ```bash

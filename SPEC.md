@@ -235,3 +235,14 @@ Run across all screens whenever fields, templates, or generation change:
 7. **Clone:** Updates `SportMesg` name while preserving all other raw messages, passes CRC-16 + `file_id`, and generates a FAT32-safe filename.
 8. **Deploy safety:** Writes verified `.fit` files to `GARMIN/NewFiles/`, re-verifies on disk, refuses direct writes to `GARMIN/Sports/`, and rejects corrupt bytes.
 9. **Editor validation:** Flags graph/full-width fields inside half-width slots and flags fields unsupported on the selected generation (`x30` / `x40` / `x50`).
+
+---
+
+## 10. Deployment & CI/CD (Containerization)
+- **Multi-stage `Dockerfile`:**
+  1. Build stage for frontend CSS assets (`node:22-alpine`, Tailwind CSS v4).
+  2. Build/publish stage for application binary (`mcr.microsoft.com/dotnet/sdk:10.0`, `Release`).
+  3. Minimal non-root runtime stage (`mcr.microsoft.com/dotnet/aspnet:10.0`, port `8080`, writable `/app/backups` directory).
+- **Compose (`docker-compose.yml`):** Exposes `8080:8080` and persists backups via `./backups:/app/backups`.
+- **Automated image publishing (`.github/workflows/docker-publish.yml`):** On every push to `main` (and manual `workflow_dispatch`), builds with Buildx + GHA layer caching and publishes `:latest` and `:sha-<commit>` tags to `ghcr.io/cmorgado/garmin-edge-profile-editor` using the built-in `GITHUB_TOKEN`.
+- **Public repo note:** Public repositories allow unauthenticated pulls once the GHCR package visibility is set to **Public** in GitHub Package settings.
