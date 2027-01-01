@@ -1,0 +1,19 @@
+schema: spec-driven
+
+context: |
+  Garmin Edge Activity Profile Editor (reference app: .NET 10 Blazor Web App + Tailwind CSS v4 + Garmin.FIT.Sdk).
+  Specifications under openspec/specs/ must remain architecture-agnostic so features can also be ported to Web, Android, or Desktop.
+  Hard safety constraint: NEVER overwrite GARMIN/Sports/ directly; always deploy validated .fit files to GARMIN/NewFiles/.
+  Auto-backup original files read from mounted drives into backups/<yyyyMMdd-HHmmss>/ before deploying changes.
+  Preserve all unknown/undocumented FIT messages, raw field numbers, and developer fields during decode/re-encode.
+  Use native Garmin Edge data fields only (no Connect IQ dependency) so presets stay universally compatible.
+  Support Garmin Edge generations x30, x40, and x50 with explicit generation-exclusive field markers.
+  UI follows the Telemetry Slate dark-slate design system (#0B1120 canvas, #111827 cards, #1E293B borders, #0EA5E9 accent, Inter + JetBrains Mono).
+
+rules:
+  proposal:
+    - Always note whether a change affects FIT safety rules (GARMIN/NewFiles/, backups, CRC-16).
+    - Always note any Edge generation compatibility impact (x30, x40, x50).
+  tasks:
+    - Include unit test updates in EdgeProfileEditor.Core.Tests for core behavior changes.
+    - Rebuild Tailwind CSS (npm --prefix src/EdgeProfileEditor.Web run build:css) when changing Razor classes.
