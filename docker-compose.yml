@@ -1,0 +1,14 @@
+services:
+  edge-profile-editor:
+    image: ghcr.io/cmorgado/garmin-edge-profile-editor:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: edge-profile-editor
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backups:/app/backups
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production

@@ -71,3 +71,34 @@ dotnet run --project src/EdgeProfileEditor.Web
 # Run tests
 dotnet test tests/EdgeProfileEditor.Core.Tests
 ```
+
+## Docker & Auto-Publish (GHCR)
+
+Every push to `main` triggers [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) to build the multi-stage Docker image (Tailwind CSS v4 + .NET 10) and publish it to **GitHub Container Registry**:
+
+- `ghcr.io/cmorgado/garmin-edge-profile-editor:latest`
+- `ghcr.io/cmorgado/garmin-edge-profile-editor:sha-<commit>`
+
+### Run with Docker Compose
+
+```bash
+docker compose up -d
+```
+
+The app will be available at **http://localhost:8080** with backups persisted to `./backups`.
+
+### Run directly with Docker
+
+```bash
+docker run -d \
+  --name edge-profile-editor \
+  -p 8080:8080 \
+  -v "$(pwd)/backups:/app/backups" \
+  ghcr.io/cmorgado/garmin-edge-profile-editor:latest
+```
+
+### Build locally
+
+```bash
+docker build -t edge-profile-editor:local .
+```
