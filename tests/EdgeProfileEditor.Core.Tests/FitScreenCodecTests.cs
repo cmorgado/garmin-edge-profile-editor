@@ -331,4 +331,33 @@ public class FitScreenCodecTests
         Assert.Equal(expectedDevice, FitScreenCodec.InferDeviceId(productId));
         Assert.Equal(expectedGen, FitScreenCodec.InferGeneration(productId));
     }
+
+    [Fact]
+    public void FormatAnnotatedFieldValue_AnnotatesScreenFieldsAndSpecialScreens()
+    {
+        var fieldNames = new Dictionary<int, string>
+        {
+            [62] = "Distance Ahead",
+            [13] = "Heart Rate",
+            [79] = "3s Avg Power"
+        };
+        var deviceNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["edge830"] = "Edge 830"
+        };
+
+        Assert.Equal("screen_config", FitScreenCodec.GetDisplayMessageName(14, "unknown"));
+        Assert.Equal("data_fields", FitScreenCodec.GetDisplayFieldName(14, 7, "unknown"));
+        Assert.Equal("screen_type", FitScreenCodec.GetDisplayFieldName(14, 10, "unknown"));
+
+        Assert.Equal(
+            "[62 (Distance Ahead), 13 (Heart Rate), 87 (Unknown), 65535 (Empty)]",
+            FitScreenCodec.FormatAnnotatedFieldValue(14, 7, "[62, 13, 87, 65535]", fieldNames, deviceNames));
+
+        Assert.Equal("104 (ClimbPro)", FitScreenCodec.FormatAnnotatedFieldValue(14, 10, "104", fieldNames, deviceNames));
+        Assert.Equal("0 (Data Screen 1)", FitScreenCodec.FormatAnnotatedFieldValue(14, 10, "0", fieldNames, deviceNames));
+        Assert.Equal("1 (Enabled)", FitScreenCodec.FormatAnnotatedFieldValue(14, 1, "1", fieldNames, deviceNames));
+        Assert.Equal("255 (Auto)", FitScreenCodec.FormatAnnotatedFieldValue(14, 9, "255", fieldNames, deviceNames));
+        Assert.Equal("3122 (Edge 830)", FitScreenCodec.FormatAnnotatedFieldValue(0, 2, "3122", fieldNames, deviceNames));
+    }
 }

@@ -1,5 +1,6 @@
 @page "/diff"
 @rendermode InteractiveServer
+@inject CatalogService Catalog
 
 <PageTitle>FIT Diff Tool — Edge Profile Editor</PageTitle>
 
@@ -113,7 +114,7 @@
                                     <td class="py-2.5 px-3 font-mono text-text-dim">@msgDiff.Index</td>
                                     <td class="py-2.5 px-3 font-mono">
                                         <span class="text-primary-soft">@msgDiff.GlobalMesgNum</span>
-                                        <span class="text-text-strong font-medium ml-1.5">@msgDiff.Name</span>
+                                        <span class="text-text-strong font-medium ml-1.5">@FitScreenCodec.GetDisplayMessageName(msgDiff.GlobalMesgNum, msgDiff.Name)</span>
                                     </td>
                                     <td class="py-2.5 px-3">
                                         <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-medium border @GetBadgeClass(msgDiff.Status)">
@@ -129,7 +130,7 @@
                                                         <tr class="@GetRowBgClass(field.Status)">
                                                             <td class="py-1.5 px-2.5 w-48 text-text-primary">
                                                                 <span class="text-text-dim">@field.FieldNum</span>
-                                                                <span class="ml-1">@field.Name</span>
+                                                                <span class="ml-1">@FitScreenCodec.GetDisplayFieldName(msgDiff.GlobalMesgNum, field.FieldNum, field.Name)</span>
                                                                 @if (field.IsDeveloperField)
                                                                 {
                                                                     <span class="ml-1 inline-flex rounded px-1 py-0.2 bg-primary/15 border border-primary/30 text-primary-soft text-[10px]">dev</span>
@@ -138,8 +139,8 @@
                                                             <td class="py-1.5 px-2 w-24">
                                                                 <span class="inline-flex rounded px-1.5 py-0.5 text-[10px] border @GetBadgeClass(field.Status)">@field.Status</span>
                                                             </td>
-                                                            <td class="py-1.5 px-2.5 text-text-muted break-all">@(field.BeforeValue ?? "—")</td>
-                                                            <td class="py-1.5 px-2.5 text-text-strong break-all">@(field.AfterValue ?? "—")</td>
+                                                            <td class="py-1.5 px-2.5 text-text-muted break-words">@FormatDiffValue(msgDiff.GlobalMesgNum, field.FieldNum, field.BeforeValue)</td>
+                                                            <td class="py-1.5 px-2.5 text-text-strong break-words">@FormatDiffValue(msgDiff.GlobalMesgNum, field.FieldNum, field.AfterValue)</td>
                                                         </tr>
                                                     }
                                                 </tbody>
@@ -176,6 +177,28 @@
     private FitDiffResult? _diff;
     private string? _errorMessage;
     private bool _changesOnly = true;
+    private Dictionary<int, string> _fitFieldNamesByFitId = new();
+    private Dictionary<string, string> _deviceDisplayNamesById = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override void OnInitialized()
+    {
+        _fitFieldNamesByFitId = Catalog.Fields
+            .Where(f => f.FitFieldId.HasValue)
+            .GroupBy(f => f.FitFieldId!.Value)
+            .ToDictionary(g => g.Key, g => g.First().Name);
+
+        _deviceDisplayNamesById = Catalog.Devices
+            .GroupBy(d => d.DeviceId, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().DisplayName, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private string FormatDiffValue(ushort globalMesgNum, byte fieldNum, string? rawValue) =>
+        FitScreenCodec.FormatAnnotatedFieldValue(
+            globalMesgNum,
+            fieldNum,
+            rawValue,
+            _fitFieldNamesByFitId,
+            _deviceDisplayNamesById);
 
     private IEnumerable<FitMessageDiff> FilteredDiffs =>
         _diff is null

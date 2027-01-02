@@ -528,6 +528,149 @@ public static class FitScreenCodec
         [104] = "ClimbPro"
     };
 
+    public static string? GetSpecialScreenName(byte screenType) =>
+        KnownSpecialScreenNames.TryGetValue(screenType, out var name) ? name : null;
+
+    public static string GetDisplayMessageName(ushort globalMesgNum, string fallbackName)
+    {
+        if (globalMesgNum == ScreenMesgNum &&
+            (string.IsNullOrWhiteSpace(fallbackName) ||
+             fallbackName.StartsWith("unknown", StringComparison.OrdinalIgnoreCase)))
+        {
+            return "screen_config";
+        }
+
+        return fallbackName;
+    }
+
+    public static string GetDisplayFieldName(ushort globalMesgNum, byte fieldNum, string fallbackName)
+    {
+        if (globalMesgNum == ScreenMesgNum &&
+            (string.IsNullOrWhiteSpace(fallbackName) ||
+             fallbackName.StartsWith("unknown", StringComparison.OrdinalIgnoreCase)))
+        {
+            return fieldNum switch
+            {
+                1 => "enabled",
+                3 => "field_count",
+                6 => "screen_name",
+                7 => "data_fields",
+                8 => "layout_variant",
+                9 => "display_order",
+                10 => "screen_type",
+                254 => "slot_index",
+                _ => fallbackName
+            };
+        }
+
+        return fallbackName;
+    }
+
+    public static string FormatAnnotatedFieldValue(
+        ushort globalMesgNum,
+        byte fieldNum,
+        string? rawValue,
+        IReadOnlyDictionary<int, string> fitFieldNamesByFitId,
+        IReadOnlyDictionary<string, string>? deviceDisplayNamesById = null)
+    {
+        if (rawValue is null)
+        {
+            return "—";
+        }
+
+        if (globalMesgNum == MesgNum.FileId && fieldNum == 2 &&
+            ushort.TryParse(rawValue.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var prodId))
+        {
+            var devId = InferDeviceId(prodId);
+            if (devId is not null)
+            {
+                var label = deviceDisplayNamesById is not null && deviceDisplayNamesById.TryGetValue(devId, out var display)
+                    ? display
+                    : devId;
+                return $"{prodId} ({label})";
+            }
+
+            return rawValue;
+        }
+
+        if (globalMesgNum != ScreenMesgNum)
+        {
+            return rawValue;
+        }
+
+        if (fieldNum == 1 && byte.TryParse(rawValue.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var enabledVal))
+        {
+            return enabledVal switch
+            {
+                DisabledValue => "0 (Disabled)",
+                EnabledValue => "1 (Enabled)",
+                UnusedValue => "255 (Unused)",
+                _ => rawValue
+            };
+        }
+
+        if (fieldNum == 9 && byte.TryParse(rawValue.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var orderVal))
+        {
+            return orderVal == UnusedValue ? "255 (Auto)" : rawValue;
+        }
+
+        if (fieldNum == 10 && byte.TryParse(rawValue.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var screenTypeVal))
+        {
+            if (KnownSpecialScreenNames.TryGetValue(screenTypeVal, out var specialName))
+            {
+                return $"{screenTypeVal} ({specialName})";
+            }
+
+            if (screenTypeVal < 20)
+            {
+                return $"{screenTypeVal} (Data Screen {screenTypeVal + 1})";
+            }
+
+            return rawValue;
+        }
+
+        if (fieldNum == 7)
+        {
+            var trimmed = rawValue.Trim();
+            var isArray = trimmed.StartsWith('[') && trimmed.EndsWith(']');
+            var inner = isArray ? trimmed[1..^1] : trimmed;
+            if (string.IsNullOrWhiteSpace(inner))
+            {
+                return rawValue;
+            }
+
+            var parts = inner.Split(',', StringSplitOptions.TrimEntries);
+            var annotated = new List<string>(parts.Length);
+            foreach (var part in parts)
+            {
+                if (int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var fid))
+                {
+                    if (fid == InvalidFieldId)
+                    {
+                        annotated.Add("65535 (Empty)");
+                    }
+                    else if (fitFieldNamesByFitId.TryGetValue(fid, out var fieldName))
+                    {
+                        annotated.Add($"{fid} ({fieldName})");
+                    }
+                    else
+                    {
+                        annotated.Add($"{fid} (Unknown)");
+                    }
+                }
+                else
+                {
+                    annotated.Add(part);
+                }
+            }
+
+            var joined = string.Join(", ", annotated);
+            return isArray ? $"[{joined}]" : joined;
+        }
+
+        return rawValue;
+    }
+
     private static string GetDefaultSpecialScreenName(byte screenType, bool isAuto)
     {
         var baseName = KnownSpecialScreenNames.TryGetValue(screenType, out var known)
