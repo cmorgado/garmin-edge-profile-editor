@@ -239,10 +239,10 @@ Run across all screens whenever fields, templates, or generation change:
 ---
 
 ## 10. Deployment & CI/CD (Containerization)
-- **Multi-stage `Dockerfile`:**
-  1. Build stage for frontend CSS assets (`node:22-alpine`, Tailwind CSS v4).
-  2. Build/publish stage for application binary (`mcr.microsoft.com/dotnet/sdk:10.0`, `Release`).
-  3. Minimal non-root runtime stage (`mcr.microsoft.com/dotnet/aspnet:10.0`, port `8080`, writable `/app/backups` directory).
+- **Multi-stage, multi-arch `Dockerfile` (`linux/amd64`, `linux/arm64`):**
+  1. Build stage for frontend CSS assets (`--platform=$BUILDPLATFORM node:22-alpine`, Tailwind CSS v4).
+  2. Build/publish stage for application binary (`--platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0`, `Release`, `-p:UseAppHost=false` for portable IL output).
+  3. Minimal non-root runtime stage (`mcr.microsoft.com/dotnet/aspnet:10.0`, matches `$TARGETPLATFORM`, port `8080`, writable `/app/backups` directory).
 - **Compose (`docker-compose.yml`):** Exposes `8080:8080` and persists backups via `./backups:/app/backups`.
-- **Automated image publishing (`.github/workflows/docker-publish.yml`):** On every push to `main` (and manual `workflow_dispatch`), builds with Buildx + GHA layer caching and publishes `:latest` and `:sha-<commit>` tags to `ghcr.io/cmorgado/garmin-edge-profile-editor` using the built-in `GITHUB_TOKEN`.
+- **Automated image publishing (`.github/workflows/docker-publish.yml`):** On every push to `main` (and manual `workflow_dispatch`), builds multi-arch images (`linux/amd64,linux/arm64`) with QEMU + Buildx + GHA layer caching and publishes `:latest` and `:sha-<commit>` tags to `ghcr.io/cmorgado/garmin-edge-profile-editor` using the built-in `GITHUB_TOKEN`.
 - **Public repo note:** Public repositories allow unauthenticated pulls once the GHCR package visibility is set to **Public** in GitHub Package settings.

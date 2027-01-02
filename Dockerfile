@@ -1,5 +1,5 @@
-# Stage 1: Build Tailwind CSS v4
-FROM node:22-alpine AS css
+# Stage 1: Build Tailwind CSS v4 (runs natively on builder host)
+FROM --platform=$BUILDPLATFORM node:22-alpine AS css
 WORKDIR /app/src/EdgeProfileEditor.Web
 
 COPY src/EdgeProfileEditor.Web/package.json src/EdgeProfileEditor.Web/package-lock.json ./
@@ -9,8 +9,8 @@ COPY src/EdgeProfileEditor.Web/Styles ./Styles
 COPY src/EdgeProfileEditor.Web/Components ./Components
 RUN npm run build:css
 
-# Stage 2: Build and publish .NET 10 Blazor Web App
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Stage 2: Build and publish .NET 10 Blazor Web App (runs natively on builder host)
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY EdgeProfileEditor.sln ./
@@ -24,9 +24,10 @@ COPY --from=css /app/src/EdgeProfileEditor.Web/wwwroot/css/app.css src/EdgeProfi
 RUN dotnet publish src/EdgeProfileEditor.Web/EdgeProfileEditor.Web.csproj \
     -c Release \
     -o /app/publish \
-    --no-restore
+    --no-restore \
+    -p:UseAppHost=false
 
-# Stage 3: Runtime image
+# Stage 3: Runtime image (matches TARGETPLATFORM, e.g., linux/amd64, linux/arm64)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 

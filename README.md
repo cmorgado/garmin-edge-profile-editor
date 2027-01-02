@@ -74,7 +74,7 @@ dotnet test tests/EdgeProfileEditor.Core.Tests
 
 ## Docker & Auto-Publish (GHCR)
 
-Every push to `main` triggers [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) to build the multi-stage Docker image (Tailwind CSS v4 + .NET 10) and publish it to **GitHub Container Registry**:
+Every push to `main` triggers [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) to build a multi-architecture (**`linux/amd64` + `linux/arm64`**) Docker image (Tailwind CSS v4 + .NET 10) and publish it to **GitHub Container Registry** — compatible with x86_64 hosts, **64-bit Raspberry Pi** (Pi 3/4/5), and **macOS M-series** Macs:
 
 - `ghcr.io/cmorgado/garmin-edge-profile-editor:latest`
 - `ghcr.io/cmorgado/garmin-edge-profile-editor:sha-<commit>`
@@ -102,5 +102,9 @@ docker run -d \
 ### Build locally
 
 ```bash
+# Single-arch for the current machine (e.g., arm64 on M-series Mac / Raspberry Pi 64-bit)
 docker build -t edge-profile-editor:local .
+
+# Multi-arch build (linux/amd64 + linux/arm64)
+docker buildx build --platform linux/amd64,linux/arm64 -t edge-profile-editor:local .
 ```
