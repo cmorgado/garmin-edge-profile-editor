@@ -11,7 +11,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 48
   },
   {
     "id": 1002,
@@ -81,7 +82,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 79
   },
   {
     "id": 2003,
@@ -221,7 +223,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 13
   },
   {
     "id": 3002,
@@ -291,7 +294,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 3
   },
   {
     "id": 4002,
@@ -333,7 +337,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 6
   },
   {
     "id": 5002,
@@ -389,7 +394,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 56
   },
   {
     "id": 6002,
@@ -572,6 +578,21 @@
       "x50"
     ],
     "exclusiveToGeneration": null
+  },
+  {
+    "id": 8004,
+    "name": "Distance Ahead",
+    "category": "Navigation",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Distance ahead or behind Virtual Partner / course target.",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null,
+    "fitFieldId": 62
   },
   {
     "id": 9001,

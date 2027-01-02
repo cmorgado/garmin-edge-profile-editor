@@ -28,6 +28,9 @@ public sealed class DataFieldDefinition
     [JsonPropertyName("exclusiveToGeneration")]
     public string? ExclusiveToGeneration { get; set; }
 
+    [JsonPropertyName("fitFieldId")]
+    public int? FitFieldId { get; set; }
+
     public bool IsGenerationExclusive =>
         !string.IsNullOrWhiteSpace(ExclusiveToGeneration) ||
         (SupportedGenerations.Count > 0 && SupportedGenerations.Count < 3);
@@ -82,6 +85,11 @@ public sealed class EditorScreen
     public string Name { get; set; } = "Screen";
     public string TemplateId { get; set; } = "4-field-a";
     public Dictionary<int, int?> SlotFieldIds { get; set; } = [];
+    public Dictionary<int, ushort> SlotRawFitFieldIds { get; set; } = [];
+    public ushort? FitSlotIndex { get; set; }
+    public byte? FitScreenType { get; set; }
+    public byte? FitLayoutVariant { get; set; }
+    public bool IsContextualFitScreen { get; set; }
 }
 
 public sealed class ScreenPresetDefinition
@@ -128,7 +136,8 @@ public static class EditorValidator
         IEnumerable<EditorScreen> screens,
         IReadOnlyDictionary<string, ScreenTemplateDefinition> templatesById,
         IReadOnlyDictionary<int, DataFieldDefinition> fieldsById,
-        string? generation = null)
+        string? generation = null,
+        bool requireFitFieldIds = false)
     {
         var warnings = new List<ScreenValidationWarning>();
 
@@ -149,6 +158,17 @@ public static class EditorValidator
                 if (!fieldsById.TryGetValue(fieldId.Value, out var field))
                 {
                     continue;
+                }
+
+                if (requireFitFieldIds && field.FitFieldId is null)
+                {
+                    warnings.Add(new ScreenValidationWarning(
+                        ScreenId: screen.Id,
+                        ScreenName: screen.Name,
+                        SlotIndex: slot.SlotIndex,
+                        FieldId: field.Id,
+                        FieldName: field.Name,
+                        Message: $"'{field.Name}' does not have a verified Garmin FIT field ID yet and cannot be exported to .fit."));
                 }
 
                 if (!string.IsNullOrWhiteSpace(generation) && !field.SupportsGeneration(generation))

@@ -541,5 +541,15 @@
         "size": "half"
       }
     ]
+  },
+  {
+    "templateId": "special-screen",
+    "name": "Special Screen",
+    "category": "special",
+    "fitLayoutCode": 0,
+    "fitFieldCount": 0,
+    "gridColumns": "1fr",
+    "hasOverlay": true,
+    "slots": []
   }
 ]
