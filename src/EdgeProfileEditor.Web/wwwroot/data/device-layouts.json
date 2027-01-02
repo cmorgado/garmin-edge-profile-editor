@@ -8,7 +8,8 @@
     "screenHeight": 322,
     "isTouch": true,
     "fitProductIds": [
-      3122
+      3122,
+      3350
     ],
     "templates": [
       {
@@ -542,7 +543,8 @@
     "screenHeight": 322,
     "isTouch": false,
     "fitProductIds": [
-      3121
+      3121,
+      3349
     ],
     "templates": [
       {
@@ -1076,7 +1078,8 @@
     "screenHeight": 470,
     "isTouch": true,
     "fitProductIds": [
-      3570
+      3570,
+      3812
     ],
     "templates": [
       {
@@ -1611,7 +1614,8 @@
     "screenHeight": 470,
     "isTouch": true,
     "fitProductIds": [
-      2713
+      2713,
+      2924
     ],
     "templates": [
       {
@@ -3729,7 +3733,8 @@
     "screenHeight": 470,
     "isTouch": true,
     "fitProductIds": [
-      3843
+      3843,
+      4305
     ],
     "templates": [
       {
@@ -5454,7 +5459,9 @@
     "screenWidth": 480,
     "screenHeight": 800,
     "isTouch": true,
-    "fitProductIds": [],
+    "fitProductIds": [
+      4962
+    ],
     "templates": [
       {
         "templateId": "1-field",
@@ -6332,7 +6339,9 @@
     "screenWidth": 420,
     "screenHeight": 600,
     "isTouch": true,
-    "fitProductIds": [],
+    "fitProductIds": [
+      4634
+    ],
     "templates": [
       {
         "templateId": "1-field-a",
@@ -6941,7 +6950,9 @@
     "screenWidth": 420,
     "screenHeight": 600,
     "isTouch": false,
-    "fitProductIds": [],
+    "fitProductIds": [
+      4633
+    ],
     "templates": [
       {
         "templateId": "1-field-a",
@@ -7551,7 +7562,8 @@
     "screenHeight": 265,
     "isTouch": false,
     "fitProductIds": [
-      3112
+      3112,
+      3142
     ],
     "templates": [
       {
@@ -8085,7 +8097,13 @@
     "screenHeight": 265,
     "isTouch": true,
     "fitProductIds": [
-      2530
+      2530,
+      2531,
+      2599,
+      2600,
+      2628,
+      2629,
+      2630
     ],
     "templates": [
       {
@@ -8449,7 +8467,13 @@
     "screenHeight": 400,
     "isTouch": true,
     "fitProductIds": [
-      1836
+      1836,
+      2052,
+      2053,
+      2070,
+      2100,
+      2204,
+      2274
     ],
     "templates": [
       {
@@ -8813,7 +8837,9 @@
     "screenHeight": 265,
     "isTouch": false,
     "fitProductIds": [
-      2067
+      2067,
+      2260,
+      2261
     ],
     "templates": [
       {
@@ -9177,7 +9203,8 @@
     "screenHeight": 303,
     "isTouch": false,
     "fitProductIds": [
-      3558
+      3558,
+      3813
     ],
     "templates": [
       {
@@ -9555,7 +9582,8 @@
     "screenHeight": 303,
     "isTouch": false,
     "fitProductIds": [
-      2909
+      2909,
+      3092
     ],
     "templates": [
       {

@@ -441,32 +441,37 @@ public static class FitScreenCodec
 
     public static string? InferDeviceId(ushort? productId) => productId switch
     {
-        3122 => "edge830",
-        3121 => "edge530",
-        2713 => "edge1030",
+        // Edge x30
+        3122 or 3350 => "edge830",
+        3121 or 3349 => "edge530",
+        3570 or 3812 => "edge1030plus",
+        2713 or 2924 => "edge1030",
         3095 => "edge1030bontrager",
-        3570 => "edge1030plus",
-        3843 => "edge1040",
-        4061 => "edge540",
+        // Edge x40
         4062 => "edge840",
+        4061 => "edge540",
+        3843 or 4305 => "edge1040",
+        // Edge x50 / x60
         4440 => "edge1050",
-        3112 => "edge520plus",
-        2530 => "edge820",
-        1836 => "edge_1000",
-        2067 => "edge_520",
-        3558 => "edge130plus",
-        2909 => "edge130",
+        4962 => "edge1060",
+        4634 => "edge850",
+        4633 => "edge550",
+        // Legacy & Compact
+        3112 or 3142 => "edge520plus",
+        2530 or 2531 or 2599 or 2600 or 2628 or 2629 or 2630 => "edge820",
+        1836 or 2052 or 2053 or 2070 or 2100 or 2204 or 2274 => "edge_1000",
+        2067 or 2260 or 2261 => "edge_520",
+        3558 or 3813 => "edge130plus",
+        2909 or 3092 => "edge130",
         _ => null
     };
 
-    public static string? InferGeneration(ushort? productId) => productId switch
+    public static string? InferGeneration(ushort? productId) => InferDeviceId(productId) switch
     {
-        // Edge 530 / 830 / 1030 / 1030 Plus / 1030 Bontrager + Legacy
-        1836 or 2067 or 2530 or 2713 or 2909 or 3095 or 3112 or 3121 or 3122 or 3558 or 3570 => "x30",
-        // Edge 540 / 840 / 1040
-        3843 or 4061 or 4062 => "x40",
-        // Edge 1050
-        4440 => "x50",
+        "edge830" or "edge530" or "edge1030plus" or "edge1030" or "edge1030bontrager"
+            or "edge520plus" or "edge820" or "edge_1000" or "edge_520" or "edge130plus" or "edge130" => "x30",
+        "edge840" or "edge540" or "edge1040" => "x40",
+        "edge1050" or "edge1060" or "edge850" or "edge550" => "x50",
         _ => null
     };
 

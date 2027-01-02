@@ -17,16 +17,18 @@ Inspect, design, and safely deploy **Garmin Edge** activity profiles (`GARMIN/Sp
 
 ![Visual Screen Editor Preview](src/EdgeProfileEditor.Web/wwwroot/images/feature-editor-preview.png)
 
-Drag any of the **68 categorized native data fields** into **19 Edge screen templates** (1–10 fields, Layout A/B variants, and special Map / Elevation / ClimbPro / Lap Summary overlay screens).
+Drag any of the **69 categorized native data fields** into **device-accurate Garmin Edge screen templates** across **18 supported Edge models** (generated directly from official Garmin Connect IQ SDK descriptors in `garmindevices/`, plus special Map / Elevation / ClimbPro / Lap Summary / Virtual Partner overlay screens).
 
-- **Generation filtering (`x30` | `x40` | `x50`):** Automatically filters compatible fields and highlights generation-exclusive metrics with amber badges (`x40+ only` for *Real-Time Stamina*, *Power Guide Target*, and *ClimbPro Free Grade*; `x50 only` for *Road Hazard Alert* and *GroupRide Status*).
+- **18 Garmin Edge Device Models & Proportional Layouts:** Pick your exact head unit — **Edge x30** (`530`, `830`, `1030`, `1030 Plus`, `1030 Bontrager`), **Edge x40** (`540`, `840`, `1040`), **Edge x50 / x60** (`550`, `850`, `1050`, `1060`), or **Legacy & Compact** (`130`, `130 Plus`, `520`, `520 Plus`, `820`, `1000`). Both the Edge bezel preview and miniature template thumbnails render exact Garmin row/column geometry, including 2×-height hero rows (e.g., `6 Fields A` = 5 rows `[1,1,1,1,2]`, `6 Fields B` = 4 rows `[2,1 (2×),1,2]`).
+- **Direct `.fit` Import & Export:** Click **Import `.fit`** in `/editor` to load an existing `GARMIN/Sports/*.fit` profile, auto-detect the Edge model (`file_id.product`) and profile name, and view/edit all enabled Data and Special Screens in display order. Non-screen messages (zones, alerts, map settings, power curves) and disabled/unused screen slots are preserved verbatim, unmapped Garmin field IDs display as `FIT Field #<id>` (`RAW`) and round-trip safely, and **Download Edited `.fit`** outputs a CRC-16 verified file ready for `GARMIN/NewFiles/`.
+- **Generation filtering (`x30` | `x40` | `x50`):** Automatically derived from the selected device to filter compatible fields and highlight generation-exclusive metrics with amber badges (`x40+ only` for *Real-Time Stamina*, *Power Guide Target*, and *ClimbPro Free Grade*; `x50 only` for *Road Hazard Alert* and *GroupRide Status*).
 - **Workout fields:** Dedicated `Workout` category (*Workout Step*, *Step Target*, *Step Time Left*, *Step Dist Left*, *Next Step*, *Next Step Time*, *Workout Gauge*).
 - **4 Preconfigured Presets** (with inline editing of name, description, template, and slot fields):
-  - **Race** (`7-field`): `3s Avg Power` (hero), `Lap Time`, `Last Lap Time`, `Heart Rate`, `Speed`, `Cadence`, `Timer`
+  - **Race** (`7-field-a`): `3s Avg Power` (hero), `Lap Time`, `Last Lap Time`, `Heart Rate`, `Speed`, `Cadence`, `Timer`
   - **Training Circuit** (`7-field-b`): `3s Avg Power`, `Normalized Power (NP)`, `Lap Time`, `Heart Rate`, `Speed`, `Cadence`, `Timer`
   - **Training** (`7-field-b`, no lap items): `3s Avg Power`, `Normalized Power (NP)`, `Heart Rate`, `Distance`, `Speed`, `Cadence`, `Timer`
-  - **Training Plan** (`7-field`, `Workout` badge): `3s Avg Power` (hero), `Step Time Left`, `Step Target`, `Next Step`, `Heart Rate`, `Speed`, `Cadence`
-- **Drag-and-drop editing:** Drop fields from the library into slots, drag between slots to swap positions, clear with `✕`, toggle **Day / Dark** preview, and get real-time warnings if a graph/full-width field lands in a half-width slot or a field isn't supported on the selected generation.
+  - **Training Plan** (`7-field-a`, `Workout` badge): `3s Avg Power` (hero), `Step Time Left`, `Step Target`, `Next Step`, `Heart Rate`, `Speed`, `Cadence`
+- **Drag-and-drop editing:** Drop fields from the library into slots, drag between slots to swap positions, clear with `✕`, toggle **Day / Dark** preview, and get real-time warnings if a graph/full-width field lands in a half-width slot, a field isn't supported on the selected generation, or a field lacks a verified Garmin FIT ID on `.fit` export.
 
 ## Everything Included
 
@@ -34,7 +36,7 @@ Drag any of the **68 categorized native data fields** into **19 Edge screen temp
 - **Inspector & Round-Trip (`/inspector`)** — Decode every FIT message (preserving undocumented manufacturer-specific messages and raw field numbers), search across values, toggle unknown messages only, export JSON dumps, and download CRC-16 verified round-trip `.fit` files.
 - **Diff Tool (`/diff`)** — Compare `before.fit` and `after.fit` side by side to pinpoint exact added, removed, or modified message and field IDs.
 - **Device, Backups & Clone (`/device`)** — Auto-detect mounted Garmin drives (or open a local test folder), take one-click timestamped backups, clone profiles with a new name, and deploy validated files straight into `GARMIN/NewFiles/`.
-- **Visual Screen Editor (`/editor`)** — Drag-and-drop Edge bezel editor with generation filtering, field description subtitles, editable presets, and layout JSON export.
+- **Visual Screen Editor (`/editor`)** — Drag-and-drop Edge bezel editor with 18 device-accurate layout sets, proportional row heights, direct `.fit` import & CRC-16 verified `.fit` export, generation filtering, editable presets, and layout JSON export.
 
 ## Safe 3-Step Workflow
 
@@ -47,20 +49,26 @@ See [SPEC.md](SPEC.md) for the full architecture-agnostic specification (suitabl
 ## Solution Layout
 
 ```text
+├── garmindevices/                   # Official Garmin Connect IQ device descriptors (18 Edge models)
+├── scripts/
+│   └── generate-device-layouts.py   # Generates device-layouts.json from garmindevices/
 ├── src/
-│   ├── EdgeProfileEditor.Core/      # FIT engine, diff, backup, clone, safe deploy, editor models
+│   ├── EdgeProfileEditor.Core/      # FIT engine, screen codec, diff, backup, clone, safe deploy, editor models
 │   └── EdgeProfileEditor.Web/       # Blazor Web App (Tailwind CSS v4, Telemetry Slate theme)
 │       └── wwwroot/
-│           ├── data/                # field-library.json, screen-templates.json, screen-presets.json
+│           ├── data/                # device-layouts.json, field-library.json, screen-templates.json, screen-presets.json
 │           └── images/              # Home page illustrations
 ├── tests/
-│   └── EdgeProfileEditor.Core.Tests/# xUnit tests (14 passing)
+│   └── EdgeProfileEditor.Core.Tests/# xUnit tests (33 passing)
 └── SPEC.md                          # Architecture-agnostic specification
 ```
 
 ## Getting Started
 
 ```bash
+# Optional: regenerate device-layouts.json after adding devices to garmindevices/
+python3 scripts/generate-device-layouts.py
+
 # Optional: rebuild Tailwind CSS after editing Razor styles
 npm --prefix src/EdgeProfileEditor.Web install
 npm --prefix src/EdgeProfileEditor.Web run build:css

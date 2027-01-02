@@ -314,10 +314,18 @@ public class FitScreenCodecTests
 
     [Theory]
     [InlineData((ushort)3122, "edge830", "x30")]
+    [InlineData((ushort)3350, "edge830", "x30")]
     [InlineData((ushort)3121, "edge530", "x30")]
+    [InlineData((ushort)3349, "edge530", "x30")]
     [InlineData((ushort)3843, "edge1040", "x40")]
+    [InlineData((ushort)4305, "edge1040", "x40")]
     [InlineData((ushort)4062, "edge840", "x40")]
     [InlineData((ushort)4440, "edge1050", "x50")]
+    [InlineData((ushort)4633, "edge550", "x50")]
+    [InlineData((ushort)4634, "edge850", "x50")]
+    [InlineData((ushort)4962, "edge1060", "x50")]
+    [InlineData((ushort)2600, "edge820", "x30")]
+    [InlineData((ushort)3813, "edge130plus", "x30")]
     public void InferDeviceId_MapsKnownGarminProductIds(ushort productId, string expectedDevice, string expectedGen)
     {
         Assert.Equal(expectedDevice, FitScreenCodec.InferDeviceId(productId));

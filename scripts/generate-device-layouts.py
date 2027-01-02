@@ -15,25 +15,25 @@ GARMIN_DEVICES_DIR = REPO_ROOT / "garmindevices"
 OUTPUT_PATH = REPO_ROOT / "src" / "EdgeProfileEditor.Web" / "wwwroot" / "data" / "device-layouts.json"
 
 DEVICE_META: dict[str, tuple[str, str, int, list[int]]] = {
-    # deviceId: (generation, group, sortOrder, fitProductIds)
-    "edge830":           ("x30", "Edge x30",         10, [3122]),
-    "edge530":           ("x30", "Edge x30",         11, [3121]),
-    "edge1030plus":      ("x30", "Edge x30",         12, [3570]),
-    "edge1030":          ("x30", "Edge x30",         13, [2713]),
+    # deviceId: (generation, group, sortOrder, fitProductIds from Garmin Profile.xlsx)
+    "edge830":           ("x30", "Edge x30",         10, [3122, 3350]),
+    "edge530":           ("x30", "Edge x30",         11, [3121, 3349]),
+    "edge1030plus":      ("x30", "Edge x30",         12, [3570, 3812]),
+    "edge1030":          ("x30", "Edge x30",         13, [2713, 2924]),
     "edge1030bontrager": ("x30", "Edge x30",         14, [3095]),
     "edge840":           ("x40", "Edge x40",         20, [4062]),
     "edge540":           ("x40", "Edge x40",         21, [4061]),
-    "edge1040":          ("x40", "Edge x40",         22, [3843]),
+    "edge1040":          ("x40", "Edge x40",         22, [3843, 4305]),
     "edge1050":          ("x50", "Edge x50 / x60",   30, [4440]),
-    "edge1060":          ("x50", "Edge x50 / x60",   31, []),
-    "edge850":           ("x50", "Edge x50 / x60",   32, []),
-    "edge550":           ("x50", "Edge x50 / x60",   33, []),
-    "edge520plus":       ("x30", "Legacy & Compact", 40, [3112]),
-    "edge820":           ("x30", "Legacy & Compact", 41, [2530]),
-    "edge_1000":         ("x30", "Legacy & Compact", 42, [1836]),
-    "edge_520":          ("x30", "Legacy & Compact", 43, [2067]),
-    "edge130plus":       ("x30", "Legacy & Compact", 44, [3558]),
-    "edge130":           ("x30", "Legacy & Compact", 45, [2909]),
+    "edge1060":          ("x50", "Edge x50 / x60",   31, [4962]),
+    "edge850":           ("x50", "Edge x50 / x60",   32, [4634]),
+    "edge550":           ("x50", "Edge x50 / x60",   33, [4633]),
+    "edge520plus":       ("x30", "Legacy & Compact", 40, [3112, 3142]),
+    "edge820":           ("x30", "Legacy & Compact", 41, [2530, 2531, 2599, 2600, 2628, 2629, 2630]),
+    "edge_1000":         ("x30", "Legacy & Compact", 42, [1836, 2052, 2053, 2070, 2100, 2204, 2274]),
+    "edge_520":          ("x30", "Legacy & Compact", 43, [2067, 2260, 2261]),
+    "edge130plus":       ("x30", "Legacy & Compact", 44, [3558, 3813]),
+    "edge130":           ("x30", "Legacy & Compact", 45, [2909, 3092]),
 }
 
 
