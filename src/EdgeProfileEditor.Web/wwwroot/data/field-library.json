@@ -125,7 +125,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 37
   },
   {
     "id": 2006,
@@ -210,6 +211,21 @@
       "x50"
     ],
     "exclusiveToGeneration": null
+  },
+  {
+    "id": 2012,
+    "name": "Kilojoules",
+    "category": "Power",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Total mechanical work performed in kilojoules (kJ).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null,
+    "fitFieldId": 38
   },
   {
     "id": 3001,
@@ -465,7 +481,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 9
   },
   {
     "id": 7002,
@@ -479,7 +496,8 @@
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 11
   },
   {
     "id": 7003,
@@ -778,31 +796,48 @@
   },
   {
     "id": 11004,
-    "name": "Gear Ratio (Di2/eTap)",
+    "name": "Gear Ratio",
     "category": "Device",
     "isGraph": false,
     "minSlotSize": "half",
-    "description": "Active front/rear electronic gear combination.",
+    "description": "Current electronic gear ratio (Di2/eTap).",
     "supportedGenerations": [
       "x30",
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 182
   },
   {
     "id": 11005,
-    "name": "Shifter Battery",
+    "name": "Gear Battery",
     "category": "Device",
     "isGraph": false,
     "minSlotSize": "half",
-    "description": "Battery level of paired Di2/eTap shifters.",
+    "description": "Battery level of paired Di2/eTap electronic shifting.",
     "supportedGenerations": [
       "x30",
       "x40",
       "x50"
     ],
-    "exclusiveToGeneration": null
+    "exclusiveToGeneration": null,
+    "fitFieldId": 181
+  },
+  {
+    "id": 11006,
+    "name": "Gear Combo",
+    "category": "Device",
+    "isGraph": false,
+    "minSlotSize": "half",
+    "description": "Active front/rear electronic gear combination (Di2/eTap).",
+    "supportedGenerations": [
+      "x30",
+      "x40",
+      "x50"
+    ],
+    "exclusiveToGeneration": null,
+    "fitFieldId": 409
   },
   {
     "id": 12001,
