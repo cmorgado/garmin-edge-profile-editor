@@ -4,6 +4,7 @@
 .local
 Library
 backups
+garmindevices
 **/bin
 **/obj
 **/node_modules
