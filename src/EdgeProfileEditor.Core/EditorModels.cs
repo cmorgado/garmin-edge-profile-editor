@@ -50,6 +50,12 @@ public sealed class ScreenSlotTemplate
 
     [JsonPropertyName("gridColumn")]
     public string? GridColumn { get; set; }
+
+    [JsonPropertyName("gridRow")]
+    public string? GridRow { get; set; }
+
+    [JsonPropertyName("isHero")]
+    public bool IsHero { get; set; }
 }
 
 public sealed class ScreenTemplateDefinition
@@ -72,11 +78,44 @@ public sealed class ScreenTemplateDefinition
     [JsonPropertyName("gridColumns")]
     public string GridColumns { get; set; } = "1fr";
 
+    [JsonPropertyName("gridRows")]
+    public string? GridRows { get; set; }
+
     [JsonPropertyName("hasOverlay")]
     public bool HasOverlay { get; set; }
 
     [JsonPropertyName("slots")]
     public List<ScreenSlotTemplate> Slots { get; set; } = [];
+}
+
+public sealed class DeviceProfileDefinition
+{
+    [JsonPropertyName("deviceId")]
+    public string DeviceId { get; set; } = string.Empty;
+
+    [JsonPropertyName("displayName")]
+    public string DisplayName { get; set; } = string.Empty;
+
+    [JsonPropertyName("generation")]
+    public string Generation { get; set; } = "x30";
+
+    [JsonPropertyName("group")]
+    public string Group { get; set; } = "Edge x30";
+
+    [JsonPropertyName("screenWidth")]
+    public int ScreenWidth { get; set; } = 246;
+
+    [JsonPropertyName("screenHeight")]
+    public int ScreenHeight { get; set; } = 322;
+
+    [JsonPropertyName("isTouch")]
+    public bool IsTouch { get; set; }
+
+    [JsonPropertyName("fitProductIds")]
+    public List<int> FitProductIds { get; set; } = [];
+
+    [JsonPropertyName("templates")]
+    public List<ScreenTemplateDefinition> Templates { get; set; } = [];
 }
 
 public sealed class EditorScreen

@@ -24,23 +24,34 @@
                 }
             </div>
             <p class="text-[13px] text-text-muted mt-0.5">
-                Drag data fields from the library into Edge @_selectedGeneration screen slots, or drag between slots to swap positions.
+                Drag data fields from the library into @SelectedDeviceDisplayName (@_selectedGeneration) screen slots, or drag between slots to swap positions.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <!-- Garmin Edge Generation Selector -->
-            <div class="inline-flex items-center rounded border border-border-subtle bg-surface-card p-0.5" role="group" aria-label="Edge generation">
-                @foreach (var gen in SupportedGenerations)
-                {
-                    var isGenSelected = _selectedGeneration == gen.Code;
-                    <button type="button"
-                            title="@gen.Tooltip"
-                            @onclick="() => _selectedGeneration = gen.Code"
-                            class="px-2 py-1 rounded text-[11px] font-mono font-semibold transition-colors cursor-pointer @(isGenSelected ? "bg-primary text-canvas" : "text-text-muted hover:text-text-strong")">
-                        @gen.Label
-                    </button>
-                }
+            <!-- Garmin Edge Device Selector -->
+            <div class="inline-flex items-center gap-1.5 rounded border border-border-subtle bg-surface-card px-2 py-1">
+                <span class="material-symbols-outlined !text-[15px] text-primary-bright">devices</span>
+                <select value="@_selectedDeviceId"
+                        @onchange="HandleDeviceChanged"
+                        aria-label="Garmin Edge device model"
+                        class="bg-transparent text-[12px] font-mono font-medium text-text-strong focus:outline-none cursor-pointer pr-1">
+                    @foreach (var grp in Catalog.Devices.GroupBy(d => d.Group))
+                    {
+                        <optgroup label="@grp.Key" class="bg-surface-card text-text-primary">
+                            @foreach (var dev in grp)
+                            {
+                                <option value="@dev.DeviceId" class="bg-surface-card text-text-strong">
+                                    @dev.DisplayName (@dev.ScreenWidth×@dev.ScreenHeight)
+                                </option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <span class="rounded px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-primary/15 border border-primary/30 text-primary-bright uppercase"
+                      title="Active field-library generation">
+                    @_selectedGeneration
+                </span>
             </div>
 
             @if (AllWarnings.Count == 0)
@@ -225,11 +236,11 @@
                     <!-- Top Brand Notch -->
                     <div class="flex items-center justify-between px-2 pb-2.5">
                         <span class="text-[9px] font-mono uppercase tracking-[0.25em] text-slate-400">GARMIN</span>
-                        <span class="text-[9px] font-mono uppercase tracking-widest text-sky-400/80">EDGE @_selectedGeneration.ToUpperInvariant()</span>
+                        <span class="text-[9px] font-mono uppercase tracking-widest text-sky-400/80 truncate max-w-[200px]">@SelectedDeviceDisplayName.ToUpperInvariant()</span>
                     </div>
 
                     <!-- LCD Screen Frame -->
-                    <div class="rounded-lg border p-2 min-h-[430px] flex flex-col gap-1.5 transition-colors @(_daylightPreview ? "border-slate-400 bg-white" : "border-slate-700 bg-[#0d1526]")">
+                    <div class="rounded-lg border p-2 @(IsTallDevice ? "min-h-[470px]" : "min-h-[420px]") flex flex-col gap-1.5 transition-colors @(_daylightPreview ? "border-slate-400 bg-white" : "border-slate-700 bg-[#0d1526]")">
                         <!-- Mini Device Status Bar -->
                         <div class="flex items-center justify-between px-1.5 py-0.5 text-[10px] font-mono border-b @(_daylightPreview ? "text-slate-600 border-slate-300" : "text-slate-400 border-slate-800")">
                             <span>GPS ●●●</span>
@@ -259,7 +270,7 @@
                         @if (ActiveTemplate.Slots.Count > 0)
                         {
                         <div class="grid gap-1.5 @(ActiveTemplate.HasOverlay ? "" : "flex-1")"
-                             style="grid-template-columns: @ActiveTemplate.GridColumns;">
+                             style="grid-template-columns: @ActiveTemplate.GridColumns; @(string.IsNullOrWhiteSpace(ActiveTemplate.GridRows) ? "" : $"grid-template-rows: {ActiveTemplate.GridRows};")">
                             @foreach (var slot in ActiveTemplate.Slots)
                             {
                                 var assignedField = GetFieldForSlot(ActiveScreen, slot.SlotIndex);
@@ -268,7 +279,7 @@
                                 var hasWarning = assignedField is not null && IsWarningSlot(assignedField, slot, _selectedGeneration, _loadedFitProfile is not null);
                                 var isHover = _hoverSlotIndex == slot.SlotIndex;
 
-                                <div style="@(string.IsNullOrWhiteSpace(slot.GridColumn) ? "" : $"grid-column: {slot.GridColumn};")"
+                                <div style="@BuildSlotGridStyle(slot)"
                                      draggable="@(hasContent ? "true" : "false")"
                                      @ondragstart="() => StartDragFromSlot(slot.SlotIndex)"
                                      @ondragend="ClearDragState"
@@ -324,7 +335,7 @@
                                         }
                                         else
                                         {
-                                            <div class="text-right font-mono font-bold @(slot.Size == "full" && ActiveTemplate.Slots.Count <= 7 ? "text-3xl" : "text-lg") @(_daylightPreview ? (assignedField.Category == "Heart Rate" ? "text-orange-600" : "text-black") : (assignedField.Category == "Heart Rate" ? "text-orange-400" : "text-slate-100")) leading-tight mt-0.5">
+                                            <div class="text-right font-mono font-bold @(slot.IsHero || (slot.Size == "full" && ActiveTemplate.Slots.Count <= 4) ? "text-3xl" : "text-lg") @(_daylightPreview ? (assignedField.Category == "Heart Rate" ? "text-orange-600" : "text-black") : (assignedField.Category == "Heart Rate" ? "text-orange-400" : "text-slate-100")) leading-tight mt-0.5">
                                                 @GetSampleValue(assignedField.Category)
                                             </div>
                                         }
@@ -516,14 +527,14 @@
                                             <label class="block text-[10px] font-mono uppercase tracking-wider text-text-dim mb-1">Template</label>
                                             <select value="@_presetDraft.TemplateId" @onchange="HandleDraftTemplateChanged"
                                                     class="h-7 w-full rounded border border-border-subtle bg-canvas px-2 text-[11px] font-mono text-text-strong focus:border-primary focus:outline-none">
-                                                @foreach (var tpl in Catalog.Templates)
+                                                @foreach (var tpl in ActiveDeviceTemplates)
                                                 {
                                                     <option value="@tpl.TemplateId">@tpl.Name (@tpl.Slots.Count slots)</option>
                                                 }
                                             </select>
                                         </div>
 
-                                        @if (Catalog.TemplatesById.TryGetValue(_presetDraft.TemplateId, out var draftTpl))
+                                        @if (ActiveDeviceTemplatesById.TryGetValue(_presetDraft.TemplateId, out var draftTpl))
                                         {
                                             <div class="space-y-1 max-h-48 overflow-y-auto pr-0.5">
                                                 @foreach (var slot in draftTpl.Slots)
@@ -578,13 +589,13 @@
                         <span class="material-symbols-outlined !text-[16px] text-primary-bright">dashboard_customize</span>
                         Layout Templates
                     </h2>
-                    <span class="text-[11px] font-mono text-text-dim">@Catalog.Templates.Count templates</span>
+                    <span class="text-[11px] font-mono text-text-dim">@ActiveDeviceTemplates.Count templates</span>
                 </div>
 
                 <div class="p-2.5 space-y-3 max-h-[42vh] overflow-y-auto">
-                    @foreach (var cat in new[] { ("data", "Data Grids (1–10 Fields)"), ("special", "Special Screens") })
+                    @foreach (var cat in new[] { ("data", "Data Grids (Official)"), ("special", "Special Screens") })
                     {
-                        var templates = Catalog.Templates.Where(t => string.Equals(t.Category, cat.Item1, StringComparison.OrdinalIgnoreCase)).ToList();
+                        var templates = ActiveDeviceTemplates.Where(t => string.Equals(t.Category, cat.Item1, StringComparison.OrdinalIgnoreCase)).ToList();
                         if (templates.Count > 0)
                         {
                             <div>
@@ -596,11 +607,11 @@
                                         <button type="button" @onclick="() => ApplyTemplate(tpl.TemplateId)"
                                                 class="text-left rounded border p-2 transition-colors cursor-pointer @(isActive ? "border-primary bg-primary/10" : "border-border-subtle bg-canvas/60 hover:border-primary/40")">
                                             <!-- Miniature CSS Grid Preview -->
-                                            <div class="h-10 rounded bg-surface-lowest border border-border-subtle/80 p-1 grid gap-0.5 mb-1.5"
-                                                 style="grid-template-columns: @tpl.GridColumns;">
+                                            <div class="h-12 rounded bg-surface-lowest border border-border-subtle/80 p-1 grid gap-0.5 mb-1.5"
+                                                 style="grid-template-columns: @tpl.GridColumns; @(string.IsNullOrWhiteSpace(tpl.GridRows) ? "" : $"grid-template-rows: {tpl.GridRows};")">
                                                 @foreach (var s in tpl.Slots)
                                                 {
-                                                    <div style="@(string.IsNullOrWhiteSpace(s.GridColumn) ? "" : $"grid-column: {s.GridColumn};")"
+                                                    <div style="@BuildSlotGridStyle(s)"
                                                          class="rounded-[2px] @(isActive ? "bg-primary/45" : "bg-slate-700/70")">
                                                     </div>
                                                 }
@@ -620,15 +631,9 @@
 </div>
 
 @code {
-    private static readonly (string Code, string Label, string Tooltip)[] SupportedGenerations =
-    [
-        ("x30", "x30", "Garmin Edge 530 / 830 / 1030"),
-        ("x40", "x40", "Garmin Edge 540 / 840 / 1040"),
-        ("x50", "x50", "Garmin Edge 1050 / x50")
-    ];
-
     private const long MaxFitFileSizeBytes = 10 * 1024 * 1024;
 
+    private string _selectedDeviceId = "edge830";
     private string _selectedGeneration = "x30";
     private string _profileName = "Road";
     private string _fieldSearch = string.Empty;
@@ -649,18 +654,36 @@
     private int? _hoverSlotIndex;
     private bool _daylightPreview;
 
+    private DeviceProfileDefinition? SelectedDevice =>
+        Catalog.DevicesById.TryGetValue(_selectedDeviceId, out var dev)
+            ? dev
+            : Catalog.Devices.FirstOrDefault();
+
+    private string SelectedDeviceDisplayName => SelectedDevice?.DisplayName ?? $"Edge {_selectedGeneration}";
+
+    private bool IsTallDevice =>
+        SelectedDevice is not null &&
+        SelectedDevice.ScreenWidth > 0 &&
+        (double)SelectedDevice.ScreenHeight / SelectedDevice.ScreenWidth >= 1.5;
+
+    private IReadOnlyList<ScreenTemplateDefinition> ActiveDeviceTemplates =>
+        Catalog.GetTemplatesForDevice(_selectedDeviceId);
+
+    private IReadOnlyDictionary<string, ScreenTemplateDefinition> ActiveDeviceTemplatesById =>
+        Catalog.GetTemplatesByIdForDevice(_selectedDeviceId);
+
     private EditorScreen? ActiveScreen => _screens.FirstOrDefault(s => s.Id == _activeScreenId) ?? _screens.FirstOrDefault();
     private int ActiveScreenIndex => ActiveScreen is null ? -1 : _screens.FindIndex(s => s.Id == ActiveScreen.Id);
 
     private ScreenTemplateDefinition? ActiveTemplate =>
-        ActiveScreen is not null && Catalog.TemplatesById.TryGetValue(ActiveScreen.TemplateId, out var t)
+        ActiveScreen is not null && ActiveDeviceTemplatesById.TryGetValue(ActiveScreen.TemplateId, out var t)
             ? t
-            : Catalog.Templates.FirstOrDefault();
+            : ActiveDeviceTemplates.FirstOrDefault();
 
     private IReadOnlyList<ScreenValidationWarning> AllWarnings =>
         EditorValidator.ValidateScreens(
             _screens,
-            Catalog.TemplatesById,
+            ActiveDeviceTemplatesById,
             Catalog.FieldsById,
             _selectedGeneration,
             requireFitFieldIds: _loadedFitProfile is not null);
@@ -668,7 +691,7 @@
     private bool HasUnmappedFitFields =>
         _loadedFitProfile is not null &&
         _screens.Any(s =>
-            Catalog.TemplatesById.TryGetValue(s.TemplateId, out var tpl) &&
+            ActiveDeviceTemplatesById.TryGetValue(s.TemplateId, out var tpl) &&
             tpl.Slots.Any(slot =>
                 s.SlotFieldIds.TryGetValue(slot.SlotIndex, out var fieldId) &&
                 fieldId.HasValue &&
@@ -719,12 +742,72 @@
         ResetToDefaults();
     }
 
+    private void HandleDeviceChanged(ChangeEventArgs e)
+    {
+        if (e.Value is not string newDeviceId || !Catalog.DevicesById.TryGetValue(newDeviceId, out var device))
+        {
+            return;
+        }
+
+        var previousTemplatesById = ActiveDeviceTemplatesById;
+        _selectedDeviceId = device.DeviceId;
+        _selectedGeneration = device.Generation;
+
+        var newTemplates = ActiveDeviceTemplates;
+        var newTemplatesById = ActiveDeviceTemplatesById;
+
+        foreach (var screen in _screens)
+        {
+            if (newTemplatesById.ContainsKey(screen.TemplateId))
+            {
+                continue;
+            }
+
+            if (previousTemplatesById.TryGetValue(screen.TemplateId, out var oldTpl))
+            {
+                var replacement = ResolveTemplateForDevice(newTemplates, oldTpl.FitFieldCount, oldTpl.FitLayoutCode, oldTpl.Category);
+                screen.TemplateId = replacement.TemplateId;
+            }
+            else if (newTemplates.Count > 0)
+            {
+                screen.TemplateId = newTemplates[0].TemplateId;
+            }
+        }
+    }
+
+    private static ScreenTemplateDefinition ResolveTemplateForDevice(
+        IReadOnlyList<ScreenTemplateDefinition> templates,
+        int fieldCount,
+        int layoutCode,
+        string category = "data")
+    {
+        var sameCat = templates.Where(t => string.Equals(t.Category, category, StringComparison.OrdinalIgnoreCase)).ToList();
+        var pool = sameCat.Count > 0 ? sameCat : templates.ToList();
+
+        return pool.FirstOrDefault(t => t.FitFieldCount == fieldCount && t.FitLayoutCode == layoutCode)
+            ?? pool.FirstOrDefault(t => t.FitFieldCount == fieldCount)
+            ?? pool.OrderBy(t => Math.Abs(t.FitFieldCount - fieldCount)).First();
+    }
+
+    private static string BuildSlotGridStyle(ScreenSlotTemplate slot)
+    {
+        var col = string.IsNullOrWhiteSpace(slot.GridColumn) ? string.Empty : $"grid-column: {slot.GridColumn};";
+        var row = string.IsNullOrWhiteSpace(slot.GridRow) ? string.Empty : $"grid-row: {slot.GridRow};";
+        return $"{col} {row}".Trim();
+    }
+
     private void ResetToDefaults()
     {
+        var defaultTpl = ActiveDeviceTemplatesById.ContainsKey("6-field-b")
+            ? "6-field-b"
+            : ActiveDeviceTemplatesById.ContainsKey("6-field-a")
+                ? "6-field-a"
+                : ActiveDeviceTemplates[0].TemplateId;
+
         var main = new EditorScreen
         {
             Name = "Primary",
-            TemplateId = Catalog.TemplatesById.ContainsKey("6-field-b") ? "6-field-b" : Catalog.Templates[0].TemplateId,
+            TemplateId = defaultTpl,
             SlotFieldIds = new Dictionary<int, int?>
             {
                 [0] = FindFieldId("Power") ?? 2001,
@@ -739,7 +822,7 @@
         var map = new EditorScreen
         {
             Name = "Map",
-            TemplateId = Catalog.TemplatesById.ContainsKey("map") ? "map" : Catalog.Templates[0].TemplateId,
+            TemplateId = ActiveDeviceTemplatesById.ContainsKey("map") ? "map" : ActiveDeviceTemplates[0].TemplateId,
             SlotFieldIds = new Dictionary<int, int?>
             {
                 [0] = FindFieldId("Speed"),
@@ -766,7 +849,15 @@
             await stream.CopyToAsync(ms);
             var bytes = ms.ToArray();
 
-            var profile = FitScreenCodec.Extract(bytes, Catalog.Fields, Catalog.Templates, file.Name);
+            var productId = FitScreenCodec.PeekProductId(bytes);
+            var detectedDeviceId = FitScreenCodec.InferDeviceId(productId);
+            if (!string.IsNullOrWhiteSpace(detectedDeviceId) && Catalog.DevicesById.TryGetValue(detectedDeviceId, out var detectedDev))
+            {
+                _selectedDeviceId = detectedDev.DeviceId;
+                _selectedGeneration = detectedDev.Generation;
+            }
+
+            var profile = FitScreenCodec.Extract(bytes, Catalog.Fields, ActiveDeviceTemplates, file.Name);
             if (profile.Screens.Count == 0)
             {
                 _statusMessage = $"'{file.Name}' decoded successfully, but no enabled screens (global=14) were found.";
@@ -777,7 +868,7 @@
             _loadedFitProfile = profile;
             _loadedFitFileName = file.Name;
             _profileName = profile.ProfileName;
-            if (!string.IsNullOrWhiteSpace(profile.InferredGeneration))
+            if (!string.IsNullOrWhiteSpace(profile.InferredGeneration) && string.IsNullOrWhiteSpace(detectedDeviceId))
             {
                 _selectedGeneration = profile.InferredGeneration;
             }
@@ -785,10 +876,7 @@
             _screens = profile.Screens.ToList();
             _activeScreenId = _screens[0].Id;
 
-            var genNote = profile.InferredGeneration is not null
-                ? $" · Edge {profile.InferredGeneration}"
-                : string.Empty;
-            _statusMessage = $"Loaded '{profile.ProfileName}' ({profile.EnabledScreenCount} enabled screen(s), {profile.DisabledScreenCount} disabled preserved{genNote}).";
+            _statusMessage = $"Loaded '{profile.ProfileName}' ({profile.EnabledScreenCount} enabled screen(s), {profile.DisabledScreenCount} disabled preserved · {SelectedDeviceDisplayName}).";
             _statusIsError = false;
         }
         catch (Exception ex)
@@ -812,7 +900,7 @@
                 _profileName,
                 _screens,
                 Catalog.FieldsById,
-                Catalog.TemplatesById,
+                ActiveDeviceTemplatesById,
                 _loadedFitFileName);
 
             var base64 = Convert.ToBase64String(result.Bytes);
@@ -929,7 +1017,7 @@
 
     private void AddScreen()
     {
-        var tpl = Catalog.TemplatesById.ContainsKey("4-field-a") ? "4-field-a" : Catalog.Templates[0].TemplateId;
+        var tpl = ActiveDeviceTemplatesById.ContainsKey("4-field-a") ? "4-field-a" : ActiveDeviceTemplates[0].TemplateId;
         var screen = new EditorScreen
         {
             Name = $"Screen {_screens.Count + 1}",
@@ -983,12 +1071,14 @@
             }
         }
 
+        var resolvedTemplateId = ActiveDeviceTemplatesById.ContainsKey(preset.TemplateId)
+            ? preset.TemplateId
+            : ResolveTemplateForDevice(ActiveDeviceTemplates, Math.Max(slots.Count, 1), preset.TemplateId.EndsWith("-b", StringComparison.OrdinalIgnoreCase) ? 1 : 0).TemplateId;
+
         var screen = new EditorScreen
         {
             Name = preset.Name,
-            TemplateId = Catalog.TemplatesById.ContainsKey(preset.TemplateId)
-                ? preset.TemplateId
-                : Catalog.Templates[0].TemplateId,
+            TemplateId = resolvedTemplateId,
             SlotFieldIds = slots
         };
 

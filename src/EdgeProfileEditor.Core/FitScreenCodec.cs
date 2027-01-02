@@ -9,6 +9,7 @@ public sealed record FitScreenProfile(
     string ProfileName,
     ushort? ProductId,
     string? InferredGeneration,
+    string? InferredDeviceId,
     IReadOnlyList<EditorScreen> Screens,
     int EnabledScreenCount,
     int DisabledScreenCount,
@@ -169,6 +170,7 @@ public static class FitScreenCodec
             ProfileName: profileName,
             ProductId: productId,
             InferredGeneration: InferGeneration(productId),
+            InferredDeviceId: InferDeviceId(productId),
             Screens: orderedScreens,
             EnabledScreenCount: orderedScreens.Count,
             DisabledScreenCount: disabledCount,
@@ -422,10 +424,45 @@ public static class FitScreenCodec
             Diff: diff);
     }
 
+    public static ushort? PeekProductId(byte[] sourceBytes)
+    {
+        ArgumentNullException.ThrowIfNull(sourceBytes);
+        var doc = FitInspector.DecodeDocument(sourceBytes);
+        if (!doc.IsFit) return null;
+        foreach (var mesg in doc.RawMessages)
+        {
+            if (mesg.Num == MesgNum.FileId)
+            {
+                return TryReadUInt16(mesg, 2);
+            }
+        }
+        return null;
+    }
+
+    public static string? InferDeviceId(ushort? productId) => productId switch
+    {
+        3122 => "edge830",
+        3121 => "edge530",
+        2713 => "edge1030",
+        3095 => "edge1030bontrager",
+        3570 => "edge1030plus",
+        3843 => "edge1040",
+        4061 => "edge540",
+        4062 => "edge840",
+        4440 => "edge1050",
+        3112 => "edge520plus",
+        2530 => "edge820",
+        1836 => "edge_1000",
+        2067 => "edge_520",
+        3558 => "edge130plus",
+        2909 => "edge130",
+        _ => null
+    };
+
     public static string? InferGeneration(ushort? productId) => productId switch
     {
-        // Edge 530 / 830 / 1030 / 1030 Plus
-        2713 or 3121 or 3122 or 3570 => "x30",
+        // Edge 530 / 830 / 1030 / 1030 Plus / 1030 Bontrager + Legacy
+        1836 or 2067 or 2530 or 2713 or 2909 or 3095 or 3112 or 3121 or 3122 or 3558 or 3570 => "x30",
         // Edge 540 / 840 / 1040
         3843 or 4061 or 4062 => "x40",
         // Edge 1050

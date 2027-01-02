@@ -197,6 +197,7 @@ public class FitScreenCodecTests
         Assert.Equal("CICLOCROSS", profile.ProfileName);
         Assert.Equal((ushort)3122, profile.ProductId);
         Assert.Equal("x30", profile.InferredGeneration);
+        Assert.Equal("edge830", profile.InferredDeviceId);
         Assert.Equal(4, profile.EnabledScreenCount);
         Assert.Equal(1, profile.DisabledScreenCount);
         Assert.Equal(1, profile.UnusedScreenCount);
@@ -309,5 +310,17 @@ public class FitScreenCodecTests
     {
         Assert.Throws<InvalidDataException>(() =>
             FitScreenCodec.Extract(Encoding.UTF8.GetBytes("not a fit file"), SampleCatalog, SampleTemplates));
+    }
+
+    [Theory]
+    [InlineData((ushort)3122, "edge830", "x30")]
+    [InlineData((ushort)3121, "edge530", "x30")]
+    [InlineData((ushort)3843, "edge1040", "x40")]
+    [InlineData((ushort)4062, "edge840", "x40")]
+    [InlineData((ushort)4440, "edge1050", "x50")]
+    public void InferDeviceId_MapsKnownGarminProductIds(ushort productId, string expectedDevice, string expectedGen)
+    {
+        Assert.Equal(expectedDevice, FitScreenCodec.InferDeviceId(productId));
+        Assert.Equal(expectedGen, FitScreenCodec.InferGeneration(productId));
     }
 }

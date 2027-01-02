@@ -4,7 +4,7 @@
     "name": "Race",
     "subtitle": "4-row, 7-field high-contrast layout: 3s Avg Power hero, Lap Time, Last Lap Time, Heart Rate, Speed, Cadence, and Timer.",
     "badge": "Preset",
-    "templateId": "7-field",
+    "templateId": "7-field-a",
     "recommendedTheme": "dark",
     "slotFieldIds": {
       "0": 2002,
@@ -55,7 +55,7 @@
     "name": "Training Plan",
     "subtitle": "Structured workout screen: 3s Avg Power hero, Step Time Left, Step Target, Next Step, Heart Rate, Speed, and Cadence.",
     "badge": "Workout",
-    "templateId": "7-field",
+    "templateId": "7-field-a",
     "recommendedTheme": "dark",
     "slotFieldIds": {
       "0": 2002,
